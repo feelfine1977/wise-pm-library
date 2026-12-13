@@ -219,7 +219,7 @@ def fig_explanation_path(d, end=pd.Timestamp("2019-01-28")):
         if cid == "B1" and st == "no evidence":
             rows.append((cid, "not evaluated", MUTED, "o", False))
         if cid == "A3" and st == "outside scope":
-            rows.append((cid, "outside scope", MUTED, "o", False))
+            rows.append((cid, "does not apply", MUTED, "o", False))
     ax.plot([0, 1], [0.60, 0.60], color=GRID, lw=0.8)
     for i, (cid, label, col, mk, filled) in enumerate(rows):
         yy_ = 0.52 - i * 0.092
