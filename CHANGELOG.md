@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased — evaluation correction, 10 December 2026
+## 2.0.1 — 10 December 2026
 
 - The BPIC19 story and paper figures now use the fixed raw constraint weights of Section III in both passes. Layer contributions use the same per-case denominator as the case score. The alternative layer-balanced helper remains available but is not used for these results.
 - Recalculated combined-view priorities: Compliance 690.6 (Logistics DF1), Payment performance 3940.8 (Packaging DF2). Single-layer results are unchanged.
