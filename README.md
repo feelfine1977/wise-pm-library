@@ -41,10 +41,10 @@ Extras: `figures` (Matplotlib), `notebook` (Matplotlib and Jupyter), `test` (pyt
 | 3 | Phase 1: the first process norm from the process owner's words, where each constraint applies, the scales, the views | Section 4.2 |
 | 4 | First priorities and refinement: the first pass, what it shows about the norm, the refined norm, payment time as a measurement, six views, the second pass | Section 4.3 |
 | 5 | Findings: the path from a priority to the events of one case, five findings with their next steps, documents and vendors | Section 4.4 |
-| 6 | Further checks: other slicing schemes, changed settings | not in the paper |
+| 6 | Further analyses: other slicing schemes, changed settings | not in the paper |
 | 7 | Discussion: answers to the company's question and to the evaluation questions, what stays open | Section 4.5 |
 
-Cells marked *Paper figure* draw the figures of Section 4 of the paper and write them to `notebooks/figures/`. Cells marked *Detail* show what the paper has no room for. The functions for the paper figures are in `notebooks/wise_paper_figures.py`, those for the detail figures in `notebooks/wise_notebook_figures.py`; `notebooks/make_paper_figures.py` draws the paper figures without the notebook.
+The notebook draws the three figures of Section 4 of the paper and saves them in `notebooks/figures/`. Its other figures are additions that the paper has no room for. The functions for the paper figures are in `notebooks/wise_paper_figures.py`, those for the detail figures in `notebooks/wise_notebook_figures.py`; `notebooks/make_paper_figures.py` draws the paper figures without the notebook.
 
 The notebook is saved with its outputs and can be read without running it. [EVALUATION.md](EVALUATION.md) summarises its questions, norms, results and findings. The norms are defined in the notebook itself, so every constraint can be read where it is used; the functions it calls are in [`notebooks/wise_story.py`](notebooks/wise_story.py). Its last cell compares the numbers quoted in the text with the computed values and stops with an error if one differs.
 
