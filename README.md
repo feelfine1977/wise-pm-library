@@ -34,15 +34,18 @@ Extras: `figures` (Matplotlib), `notebook` (Matplotlib and Jupyter), `test` (pyt
 
 [`notebooks/WISE_BPIC19_Evaluation_Story.ipynb`](notebooks/WISE_BPIC19_Evaluation_Story.ipynb) applies WISE to the BPI Challenge 2019 purchase-to-pay log and tells the evaluation step by step:
 
-| Section | Content | Paper |
+| Section of the notebook | Content | Paper |
 |---|---|---|
-| 1 | WISE in brief: process norm, constraints, deviation score, layers, views, case deviation score, slices, Priority Index | Sections 2 and 3 |
-| 2 | Preparation: the company's question, the evaluation questions, the event log, cases and slices | Section 4.1 |
-| 3 | Phase 1: the first process norm from the process owner's words, where each constraint applies, the scales, the views | Section 4.2 |
-| 4 | First priorities and refinement: the first pass, what it shows about the norm, the refined norm, payment time as a measurement, six views, the second pass | Section 4.3 |
-| 5 | Findings: the path from a priority to two item histories, five findings with their next steps, documents and vendors | Section 4.4 |
-| 6 | Additional slicing schemes and sensitivity to settings | Observation periods in Section 4.5 |
-| 7 | Discussion: answers to the company's question and to the evaluation questions, what stays open | Section 4.5 |
+| Concepts | process norm, constraints, deviation score, layers, views, case deviation score, slices, Priority Index, with a dictionary | Sections 2 and 3 |
+| 4 | The two passes in one figure (Figure 4) | Section 4, opening |
+| 4.1 Preparation | the event log and the four flow types, Question 3 and its five sub-questions (Table 4), cases and slices, the evaluation questions | Section 4.1 |
+| 4.2 First pass | twelve constraints in three layers, four views, the ranking of the slices, the review of the twenty highest-ranked purchasing documents | Section 4.2 |
+| 4.3 Second pass | the refined process norm (Table 5), the Timeliness layer, five weighted views and six views, the document ranking, the observation periods of 60 and 120 days, the ranking of the slices (Figure 5) | Section 4.3 |
+| 4.4 Findings | the share of evaluated items that violate each constraint (Figure 6), Findings 1 to 5 (Figures 7 to 9), possible investigations (Table 6) and the answer to Question 3 | Section 4.4 |
+| 4.5 Discussion | the four evaluation questions and the limitations | Section 4.5 |
+| Additional analyses | other slicing schemes and changed settings | not in the paper |
+
+The headings of the notebook carry the section numbers of the paper, and the steps, figures and tables appear in the same order. The last cell compares the numbers reported in Section 4 with the computed values.
 
 The evaluation notebook and the [extended notebook](notebooks/WISE_BPIC19_Extended_Story.ipynb) both draw Figures 4–9 using [wise_v6_figures.py](notebooks/wise_v6_figures.py). The extended notebook traces the findings to individual purchases. The notebooks also include supporting charts. The earlier layouts in `wise_paper_figures.py` and the supplementary `story_overview` chart are separate from the current six figures.
 

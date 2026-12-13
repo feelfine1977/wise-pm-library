@@ -2,7 +2,7 @@
 
     python make_paper_figures.py <path to BPI_Challenge_2019.csv> [output folder]
 
-The two norms mirror Sections 3 and 4.3 of WISE_BPIC19_Evaluation_Story.ipynb.
+The two norms mirror Sections 4.2 and 4.3 of WISE_BPIC19_Evaluation_Story.ipynb.
 Both notebooks and this script draw Figures 4–9 with wise_v6_figures.
 The script also writes finding_rates_paper for callers of the previous release.
 """

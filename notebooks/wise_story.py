@@ -158,6 +158,9 @@ def assess(constraints):
     return SimpleNamespace(names=names, lay=lay, S=S, E=E, NU=NU, table=table, layers=list(dict.fromkeys(lay)))
 
 
+evaluate = assess          # the name used in the notebooks; assess stays for existing callers
+
+
 def share(A, cid, mask):
     j = A.names.index(cid)
     e = A.E[:, j] & np.asarray(mask)
