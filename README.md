@@ -34,18 +34,17 @@ Extras: `figures` (Matplotlib), `notebook` (Matplotlib and Jupyter), `test` (pyt
 
 [`notebooks/WISE_BPIC19_Evaluation_Story.ipynb`](notebooks/WISE_BPIC19_Evaluation_Story.ipynb) applies WISE to the BPI Challenge 2019 purchase-to-pay log and tells the evaluation step by step:
 
-| Section | Content |
-|---|---|
-| 0 | The story as a graph |
-| 1 | What is evaluated: the company's question and the evaluation questions |
-| 2 | WISE in brief: process norm, constraints, deviation score, layers, views, case score, slices, Priority Index |
-| 3 | The data |
-| 4 | Step 1: a norm from the process owner's words, what the layers mean, first assessment |
-| 5 | Step 2: the refined norm, payment time as a measurement, one combined ranking |
-| 6 | Step 3: one Priority Index per layer, the slice by layer table, two combined views |
-| 7 | Findings and what they mean for the company |
-| 8 | Checks: slicing scheme, sensitivity to assessment settings, drill-down to the recorded events |
-| 9 | Close: answers, next steps for the company, what stays open |
+| Section | Content | Paper |
+|---|---|---|
+| 1 | WISE in brief: process norm, constraints, deviation score, layers, views, case deviation score, slices, Priority Index | Sections 2 and 3 |
+| 2 | Preparation: the company's question, the evaluation questions, the event log, cases and slices | Section 4.1 |
+| 3 | Phase 1: the first process norm from the process owner's words, where each constraint applies, the scales, the views | Section 4.2 |
+| 4 | First priorities and refinement: the first pass, what it shows about the norm, the refined norm, payment time as a measurement, six views, the second pass | Section 4.3 |
+| 5 | Findings: the path from a priority to the events of one case, five findings with their next steps, documents and vendors | Section 4.4 |
+| 6 | Further checks: other slicing schemes, changed settings | not in the paper |
+| 7 | Discussion: answers to the company's question and to the evaluation questions, what stays open | Section 4.5 |
+
+Cells marked *Paper figure* draw the figures of Section 4 of the paper and write them to `notebooks/figures/`. Cells marked *Detail* show what the paper has no room for. The functions for the paper figures are in `notebooks/wise_paper_figures.py`, those for the detail figures in `notebooks/wise_notebook_figures.py`; `notebooks/make_paper_figures.py` draws the paper figures without the notebook.
 
 The notebook is saved with its outputs and can be read without running it. [EVALUATION.md](EVALUATION.md) summarises its questions, norms, results and findings. The norms are defined in the notebook itself, so every constraint can be read where it is used; the functions it calls are in [`notebooks/wise_story.py`](notebooks/wise_story.py). Its last cell compares the numbers quoted in the text with the computed values and stops with an error if one differs.
 
@@ -56,7 +55,7 @@ cd notebooks
 jupyter notebook WISE_BPIC19_Evaluation_Story.ipynb
 ```
 
-Run all cells from top to bottom. A full run takes a few minutes.
+Run all cells from top to bottom. A full run takes about one minute.
 
 ## The method in a few lines
 
@@ -177,6 +176,10 @@ scripts/                      evaluate_paper.py, replay_native.py, verify_data.p
 notebooks/
   WISE_BPIC19_Evaluation_Story.ipynb   the evaluation notebook
   wise_story.py                        functions used by it
+  wise_paper_figures.py                the figures of Section 4 of the paper
+  wise_notebook_figures.py             detail figures of the notebook
+  make_paper_figures.py                draws the paper figures without the notebook
+  figures/                             the figures written by the notebook
   additional_datasets/                 analysis notebooks for eight further BPI Challenge logs
 tests/                        unit tests, constructed contract tests (tests/evaluation), dataset test; expected values of the reference assessments
 EVALUATION.md                 summary of the evaluation on BPI Challenge 2019

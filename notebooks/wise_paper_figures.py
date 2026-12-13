@@ -203,7 +203,7 @@ def fig_explanation_path(d, end=pd.Timestamp("2019-01-28")):
     ax.set_xlim(0, 1)
     ax.set_ylim(0, 1)
     c = d["case"]
-    _panel_title(ax, "4", "Which records?", f"Item {c['id']}")
+    _panel_title(ax, "4", "Which events?", f"Item {c['id']}")
     t0 = c["events"][0][1]
     days = (end - c["events"][-1][1]).days
     ax.plot([0.03, 0.97], [0.90, 0.90], color=MUTED, lw=1.0)
@@ -300,9 +300,9 @@ def fig_workflow(d, first=None):
     x0, gap, cw = 0.115, 0.014, 0.2085
     xs = [x0 + i * (cw + gap) for i in range(4)]
     for x, (a, b) in zip(xs, cols):
-        ax.add_patch(FancyBboxPatch((x, 0.845), cw, 0.085, boxstyle="round,pad=0.0,rounding_size=0.012", fc=NAVY, ec="none"))
-        ax.text(x + 0.012, 0.905, a, fontsize=7.4, color="#c9d7ee", va="center")
-        ax.text(x + 0.012, 0.867, b, fontsize=7.8, color=SURFACE, weight="bold", va="center", linespacing=1.02)
+        ax.add_patch(FancyBboxPatch((x, 0.832), cw, 0.105, boxstyle="round,pad=0.0,rounding_size=0.012", fc=NAVY, ec="none"))
+        ax.text(x + 0.012, 0.916, a, fontsize=7.4, color="#c9d7ee", va="center")
+        ax.text(x + 0.012, 0.870, b, fontsize=7.8, color=SURFACE, weight="bold", va="center", linespacing=1.05)
     ax.text(0.012, 0.975, "Preparation: Q3; one case per PO item (251,734 cases); slices by spend area and flow type", fontsize=7.3, color=INK2, va="center")
     rows = [(0.585, 0.215, "First\nprocess\nnorm", f), (0.03, 0.30, "Refined\nprocess\nnorm", second)]
     for y, h, name, t in rows:
@@ -314,7 +314,7 @@ def fig_workflow(d, first=None):
     ax.add_patch(FancyBboxPatch((xs[0], yb), xs[3] + cw - xs[0], hb, boxstyle="round,pad=0.0,rounding_size=0.012",
                                 fc=SURFACE, ec=AMBER, lw=1.1))
     ax.text(xs[0] + 0.012, yb + hb - 0.028, "Refine the process norm", fontsize=8.6, weight="bold", va="center", color=INK)
-    ax.text(xs[0] + 0.012, yb + 0.042, "Deleted items leave the scope.  A step counts as missing only after 90 days of observation.\n"
+    ax.text(xs[0] + 0.012, yb + 0.042, "No constraint applies to deleted items.  A step counts as missing only after 90 days of observation.\n"
             "The Rework layer also covers order changes and cancelled receipts.  The Timeliness layer is added.", fontsize=7.5, va="center", color=INK, linespacing=1.25)
     arrow = dict(arrowstyle="-|>", mutation_scale=11, color=NAVY, lw=1.3)
     for y, h, *_ in rows:
