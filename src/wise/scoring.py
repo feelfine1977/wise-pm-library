@@ -8,16 +8,20 @@ module produces
   or cannot be evaluated on it (a skipped lag endpoint, a missing metric
   attribute, a missing amount),
 * the scope matrix (cases × constraints): the constraint is in business scope,
-* the case score per view over the evaluated constraints ``C_eval(σ)``::
+* the case deviation score per view over the evaluated constraints ``C_eval(σ)``::
 
-      S^(p)(σ) = 1 − Σ_{c∈C_eval(σ)} w_c^(p) ν_c(σ) / Σ_{c∈C_eval(σ)} w_c^(p)
+      S^(p)(σ) = Σ_{c∈C_eval(σ)} w_c^(p) ν_c(σ) / Σ_{c∈C_eval(σ)} w_c^(p)
 
   (``NaN`` when no positively weighted constraint is evaluated: the case is
   *unscored* and excluded from aggregation),
 * the layer contributions ``Δ_λ^(p)(σ) = Σ_{c∈C_λ} w̃_c,σ ν_c(σ)`` with the
-  per-case effective weights ``w̃``, so that ``1 − S = Σ_λ Δ_λ`` exactly, and
+  per-case effective weights ``w̃``, so that ``S = Σ_λ Δ_λ`` exactly, and
 * the weighted evidence coverage ``cov^(p)(σ)``: the share of in-scope raw
   weight supported by evaluated constraints.
+
+Scores are deviation scores throughout the calculation. A user interface may
+display ``1 - score`` when a higher-is-better presentation is useful; this
+transformation is not part of scoring or prioritisation.
 
 Two scoring modes exist. ``"flat"`` (the primary mode) renormalises the raw
 constraint weights over the evaluated set. ``"layer_balanced"`` first averages
@@ -112,7 +116,7 @@ class ScoreResult:
         Boolean cases × constraints: the constraint is in business scope (a
         case whose scope is unknown is not in scope).
     scores
-        Cases × views, ``S^(p)(σ)``; NaN = unscored.
+        Cases × views, case deviation scores ``S^(p)(σ)``; higher means more deviation. NaN = unscored.
     contributions
         ``{view: cases × layers}`` with ``Δ_λ^(p)(σ)``.
     mode
@@ -173,7 +177,7 @@ class ScoreResult:
 
     def penalties(self, view: str) -> pd.DataFrame:
         """Per-constraint penalty ``w̃_c,σ ν_c(σ)`` (cases × constraints); sums
-        to the case penalty ``1 − S^(p)(σ)`` per case."""
+        to the case deviation score ``S^(p)(σ)`` per scored case. The legacy method name is retained."""
         return self.effective_weights(view) * self.violations.fillna(0.0)
 
     def coverage(self, view: str) -> pd.Series:
@@ -209,12 +213,12 @@ class ScoreResult:
         return pd.concat([self.cases, *parts], axis=1) if parts else self.cases.copy()
 
     def check_decomposition(self, atol: float = 1e-9) -> float:
-        """Max |Σ_λ Δ_λ − (1 − S)| over scored cases; raises if above ``atol``."""
+        """Max |Σ_λ Δ_λ − S| over scored cases; raises if above ``atol``."""
         worst = 0.0
         for v in self.views:
             s = self.scores[v]
             lhs = self.contributions[v].sum(axis=1)[s.notna()]
-            rhs = (1.0 - s)[s.notna()]
+            rhs = s[s.notna()]
             worst = max(worst, float((lhs - rhs).abs().max()) if len(lhs) else 0.0)
         if worst > atol:
             raise AssertionError(f"layer decomposition violated: max error {worst:.3e}")
@@ -298,7 +302,7 @@ def score(
         w_eff = _effective_weights(M, w, norm, mode)
         penalty_c = np.nan_to_num(w_eff) * V0
         unscored = np.all(np.isnan(w_eff), axis=1)
-        s = 1.0 - penalty_c.sum(axis=1)
+        s = penalty_c.sum(axis=1)
         s[unscored] = np.nan
         score_cols.append(s)
         contrib = penalty_c @ onehot

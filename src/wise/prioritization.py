@@ -4,15 +4,15 @@ For a view ``p`` and slicing function ``g`` (a list of case-attribute
 columns), over the scored cases only:
 
 * slice mean ``μ_s`` and the comparison reference ``μ̄``, the unweighted mean
-  score of the full scored population,
-* Priority Index ``PI_s = n_s · (μ̄ − μ_s)_+`` (or ``E_s`` for exposure),
+  case deviation score of the full scored population,
+* Priority Index ``PI_s = n_s · (μ_s − μ̄)_+`` (or ``E_s`` for exposure),
 * shrinkage-stabilised mean ``μ̃_s = n_s/(n_s+γ) μ_s + γ/(n_s+γ) μ̄`` and the
-  stabilised index ``PĨ_s = v_s · (μ̄ − μ̃_s)_+``,
+  stabilised index ``PĨ_s = v_s · (μ̃_s − μ̄)_+``,
 * the signed layer contributions to the aggregate penalty gap,
   ``J_λ,s = v_s ρ_s (Δ̄_λ,s − Δ̄_λ)`` with ``ρ_s = n_s/(n_s+γ)``, whose sum
   clipped at zero is the stabilised index (Appendix A.3).
 
-Because ``μ̄ − μ̃_s = n_s/(n_s+γ) · (μ̄ − μ_s)``, the stabilised gap is the raw
+Because ``μ̃_s − μ̄ = n_s/(n_s+γ) · (μ_s − μ̄)``, the stabilised gap is the raw
 gap scaled by ``n_s/(n_s+γ)``: a slice with ``n_s = γ`` keeps half of its
 observed gap.
 
@@ -134,13 +134,14 @@ def prioritize(
     score_col: str = "score",
     as_index: bool = True,
 ) -> Backlog:
-    """Aggregate scored cases into a ranked slice backlog (the prioritised investigation list).
+    """Aggregate case deviation scores into a ranked slice backlog (the prioritised investigation list).
 
     Parameters
     ----------
     data
         A :class:`~wise.scoring.ScoreResult` (then ``view`` selects the score)
         or a per-case DataFrame with the slice columns and ``score_col``.
+        Scores must be deviations: higher values mean greater assessed deviation.
     by
         Slice key column(s), e.g. ``["company", "spend_area"]``. A single
         column such as the purchasing document gives the document backlog;
@@ -188,11 +189,11 @@ def prioritize(
         raise NormError(f"volume column {vol_col!r} sums to a negative value for some slices")
 
     n = agg["n_cases"].astype(float)
-    agg["gap"] = (mu_bar - agg["mean_score"]).clip(lower=0.0)
+    agg["gap"] = (agg["mean_score"] - mu_bar).clip(lower=0.0)
     agg["PI"] = agg["volume"] * agg["gap"]
     shrink = n / (n + gamma) if gamma > 0 else pd.Series(1.0, index=agg.index)
     agg["stable_mean"] = shrink * agg["mean_score"] + (1.0 - shrink) * mu_bar
-    agg["stable_gap"] = (mu_bar - agg["stable_mean"]).clip(lower=0.0)
+    agg["stable_gap"] = (agg["stable_mean"] - mu_bar).clip(lower=0.0)
     agg["stable_PI"] = agg["volume"] * agg["stable_gap"]
     agg["global_mean"] = mu_bar
 

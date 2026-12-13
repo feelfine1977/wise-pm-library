@@ -92,8 +92,8 @@ class Application:
         return self._backlogs[key]
 
     def penalty(self, view: str) -> pd.Series:
-        """Case penalty ``q = 1 − S`` under a view."""
-        return (1.0 - self.result.scores[view]).rename("penalty")
+        """Case deviation score ``q = S`` under a view (legacy accessor name)."""
+        return self.result.scores[view].rename("penalty")
 
 
 _EXTRA_ATTRIBUTES = {BPIC19: ["document", "vendor", "flow"]}
@@ -182,8 +182,8 @@ def _values_02(data: Data = None) -> dict[str, Any]:
     for count in (3, 4, 5):
         log = _single_case_log([(gr, float(i)) for i in range(count)])
         out[f"occurrence.{count}"] = float(wise.evaluate(limit, log).value.iloc[0])
-    # a slice of 240 cases with mean score 0.80 in a population whose mean score is 0.94
-    frame = pd.DataFrame({"slice": ["A"] * 240 + ["B"] * 760, "score": [0.80] * 240 + [0.94 + 0.14 * 240 / 760] * 760})
+    # a slice of 240 cases with mean deviation score 0.20 in a population whose mean deviation score is 0.06
+    frame = pd.DataFrame({"slice": ["A"] * 240 + ["B"] * 760, "score": [0.20] * 240 + [0.06 - 0.14 * 240 / 760] * 760})
     table = wise.prioritize(frame, "slice").table
     out["pi.gap"] = float(table.loc["A", "gap"])
     out["pi.value"] = float(table.loc["A", "PI"])
@@ -201,7 +201,7 @@ def item_02_worked_arithmetic() -> pd.DataFrame:
     rows = []
     for key, value in values.items():
         kind, _, argument = key.partition(".")
-        what = f"{names[kind]} {argument}" if kind in names else {"gap": "gap: 0.94 − 0.80", "value": "Priority Index: 240 × gap"}[argument]
+        what = f"{names[kind]} {argument}" if kind in names else {"gap": "gap: 0.20 − 0.06", "value": "Priority Index: 240 × gap"}[argument]
         rows.append({"quantity": what, "computed": value})
     return pd.DataFrame(rows).set_index("quantity")
 
@@ -393,7 +393,7 @@ def item_13_population_mean_penalty(data: Data = None) -> float:
 def _slice_values(app: Application, view: str, group: str) -> dict[str, Any]:
     row = app.backlog(view).table.loc[group]
     return {
-        "mean_penalty": float(1.0 - row["mean_score"]),
+        "mean_penalty": float(row["mean_score"]),
         "scored": int(row["n_cases"]),
         "gap": float(row["gap"]),
         "pi": float(row["PI"]),
@@ -616,7 +616,7 @@ def ranking_policies(data: Data = None) -> pd.DataFrame:
     """
     app = application(BPIC19, data)
     table = app.backlog("Balanced").table.copy()
-    table["mean_penalty"] = 1.0 - table["mean_score"]
+    table["mean_penalty"] = table["mean_score"]
     table["total_penalty"] = table["n_cases"] * table["mean_penalty"]
     table["PI_gamma20"] = app.backlog("Balanced", gamma=20).table["stable_PI"].reindex(table.index)
     return table[["n_cases", "mean_penalty", "total_penalty", "PI", "PI_gamma20"]]

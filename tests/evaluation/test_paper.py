@@ -45,7 +45,7 @@ def test_items_without_data_agree_with_the_paper():
     assert comparison["agrees"].all()
     assert (comparison["status"] == "agrees").all()
     table = paper.item_01_table_4()
-    assert table.loc["σB", "S(Finance)"] == 0.9667
+    assert table.loc["σB", "S(Finance)"] == 0.0333
     assert table.loc["σE", "non-zero violations"] == "ν_c1 = 1, ν_c2 = 1, ν_c3 = 1"
     worked = paper.item_02_worked_arithmetic()
     assert worked["computed"].tolist() == pytest.approx([0, 0.25, 0.5, 1, 0, 0.5, 1, 1 / 3, 2 / 3, 1, 0.14, 33.6])
@@ -57,10 +57,10 @@ def test_items_without_data_agree_with_the_paper():
     assert weights["raw weight per criterion, Operations"].tolist() == [1, 1, 2, 3]
     # Section 3, Figure 2: the illustrative assessment
     illustration = paper.item_41_illustration()
-    assert illustration.loc[("case", "A1"), ["score, Processing effort", "score, Financial control"]].tolist() == pytest.approx([0.2, 0.8])
+    assert illustration.loc[("case", "A1"), ["score, Processing effort", "score, Financial control"]].tolist() == pytest.approx([0.8, 0.2])
     slices = illustration.loc["slice"]
-    assert slices.loc["Plant A · Type X, Processing effort", ["mean score", "reference mean", "Priority Index"]].tolist() == pytest.approx([0.4, 0.6, 0.4])
-    assert slices.loc["Plant B · Type X, Financial control", ["mean score", "reference mean", "Priority Index"]].tolist() == pytest.approx([0.2, 0.525, 0.65])
+    assert slices.loc["Plant A · Type X, Processing effort", ["mean score", "reference mean", "Priority Index"]].tolist() == pytest.approx([0.6, 0.4, 0.4])
+    assert slices.loc["Plant B · Type X, Financial control", ["mean score", "reference mean", "Priority Index"]].tolist() == pytest.approx([0.8, 0.475, 0.65])
     assert slices.loc["Plant B · Type X, Processing effort", "Priority Index"] == 0
     # Section 5.6: the two constructed checks, made on the bundled examples
     checks = paper.item_42_constructed_checks()

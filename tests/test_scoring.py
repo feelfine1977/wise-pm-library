@@ -9,11 +9,11 @@ import wise
 from wise.errors import NormError, NotScoredError
 
 TABLE_4 = {
-    "A": (0.6625, 0.8875),
-    "B": (0.9667, 0.7000),
-    "C": (0.8700, 0.9675),
-    "D": (0.9000, 0.9000),
-    "E": (0.1500, 0.5500),
+    "A": (0.3375, 0.1125),
+    "B": (0.0333, 0.3000),
+    "C": (0.1300, 0.0325),
+    "D": (0.1000, 0.1000),
+    "E": (0.8500, 0.4500),
 }
 
 
@@ -42,10 +42,10 @@ def test_table_4_nonzero_violations(p2p_result):
 
 @pytest.mark.paper
 def test_worked_scores_of_section_4_4(p2p_result):
-    # S(Finance)(σA) = 1 − 0.45·0.75; S(Logistics)(σA) = 1 − 0.15·0.75; S(Finance)(σB) = 29/30
-    assert p2p_result.scores.loc["A", "Finance"] == pytest.approx(1 - 0.45 * 0.75)
-    assert p2p_result.scores.loc["A", "Logistics"] == pytest.approx(1 - 0.15 * 0.75)
-    assert p2p_result.scores.loc["B", "Finance"] == pytest.approx(29 / 30)
+    # S(Finance)(σA) = 0.45·0.75; S(Logistics)(σA) = 0.15·0.75; S(Finance)(σB) = 1/30
+    assert p2p_result.scores.loc["A", "Finance"] == pytest.approx(0.45 * 0.75)
+    assert p2p_result.scores.loc["A", "Logistics"] == pytest.approx(0.15 * 0.75)
+    assert p2p_result.scores.loc["B", "Finance"] == pytest.approx(1 / 30)
 
 
 @pytest.mark.paper
@@ -55,7 +55,7 @@ def test_layer_decomposition_exact(p2p_result):
     assert contributions.loc["A", "timing"] == pytest.approx(0.45 * 0.75)
     assert contributions.loc["A"].drop("timing").sum() == 0.0
     penalty = p2p_result.penalties("Logistics").sum(axis=1)
-    pd.testing.assert_series_equal(penalty, 1 - p2p_result.scores["Logistics"], check_names=False)
+    pd.testing.assert_series_equal(penalty, p2p_result.scores["Logistics"], check_names=False)
 
 
 def test_effective_weights_renormalise_over_the_evaluated_constraints(p2p_result):
@@ -88,9 +88,9 @@ def test_scoring_modes(p2p_log, p2p_norm):
     result_balanced = wise.score(p2p_log, p2p_norm, mode="layer_balanced")
     assert (result_flat.mode, result_balanced.mode) == ("flat", "layer_balanced")
     result_balanced.check_decomposition()
-    assert result_flat.scores.loc["C", "Finance"] == pytest.approx(0.87, abs=1e-6)
+    assert result_flat.scores.loc["C", "Finance"] == pytest.approx(0.13, abs=1e-6)
     # layer-balanced: the layer "match" keeps its weight 0.20 + 0.05 on c3 alone; the layer weights sum to 1.05
-    assert result_balanced.scores.loc["C", "Finance"] == pytest.approx(1 - 0.25 / 1.05 * 0.65, abs=1e-6)
+    assert result_balanced.scores.loc["C", "Finance"] == pytest.approx(0.25 / 1.05 * 0.65, abs=1e-6)
     stored = p2p_norm.replace(scoring_mode="layer_balanced")
     pd.testing.assert_frame_equal(wise.score(p2p_log, stored).scores, result_balanced.scores)
     assert wise.Norm.loads(stored.dumps()).scoring_mode == "layer_balanced"
@@ -110,8 +110,8 @@ def test_layer_balanced_keeps_the_weight_of_a_partly_evaluated_layer():
     )
     flat = wise.score(log, norm, mode="flat")
     balanced = wise.score(log, norm, mode="layer_balanced")
-    assert flat.scores.loc["x", "v"] == pytest.approx(1 - 1 / 3)  # a carries 1 of the evaluated weight 3
-    assert balanced.scores.loc["x", "v"] == pytest.approx(1 - 1 / 2)  # L1 keeps 2 of 4, all of it on a
+    assert flat.scores.loc["x", "v"] == pytest.approx(1 / 3)  # a carries 1 of the evaluated weight 3
+    assert balanced.scores.loc["x", "v"] == pytest.approx(1 / 2)  # L1 keeps 2 of 4, all of it on a
     assert balanced.effective_weights("v").loc["x"].tolist() == pytest.approx([0.5, 0.0, 0.5])
     assert flat.coverage("v")["x"] == pytest.approx(3 / 4)
     assert balanced.coverage("v")["x"] == pytest.approx(3 / 4)  # coverage uses raw weights in both modes
@@ -137,7 +137,7 @@ def test_scope_evidence_and_coverage_are_kept_apart():
     # coverage = raw weight evaluated / raw weight in scope
     assert result.coverage("v").tolist() == pytest.approx([1.0, 0.25, 1.0])
     # renormalisation gives case b a score from "pres" alone; coverage says how much of its scope that is
-    assert result.scores["v"].tolist() == pytest.approx([0.25, 1.0, 0.0])
+    assert result.scores["v"].tolist() == pytest.approx([0.75, 0.0, 1.0])
     assert result.coverage("v").name == "coverage"
 
 
@@ -159,8 +159,8 @@ def test_bound_for_unavailable_severities():
         return wise.score(log, norm)
 
     partial, complete = scored(observed), scored(full)
-    q, c = 1 - partial.scores["v"], partial.coverage("v")
-    q_scope = 1 - complete.scores["v"]
+    q, c = partial.scores["v"], partial.coverage("v")
+    q_scope = complete.scores["v"]
     ok = q.notna()
     assert ((c * q)[ok] <= q_scope[ok] + 1e-12).all()
     assert (q_scope[ok] <= (c * q + (1 - c))[ok] + 1e-12).all()

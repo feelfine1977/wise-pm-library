@@ -66,7 +66,7 @@ def build(data: str | Path | None = None, applications: Sequence[str] | None = N
                         "rank": rank,
                         "group": str(group),
                         "scored_cases": int(row["n_cases"]),
-                        "mean_penalty": float(1.0 - row["mean_score"]),
+                        "mean_penalty": float(row["mean_score"]),
                         "gap": float(row["gap"]),
                         "priority_index": float(row["PI"]),
                         "mean_coverage": float(group_coverage[group]),

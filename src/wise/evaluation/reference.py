@@ -117,7 +117,7 @@ def score_assessments(
         return pd.Series(x, index=idx, name=name)
 
     return {
-        "score": series(1 - q, "score"),
+        "score": series(q, "score"),
         "penalty": series(q, "penalty"),
         "effective_weights": pd.DataFrame(eff, index=idx, columns=cols),
         "penalties": pd.DataFrame(penalties, index=idx, columns=cols),
@@ -179,9 +179,9 @@ def group_priorities(score: pd.Series, group_keys: pd.Series | pd.DataFrame, *, 
     g = d.groupby(keys, dropna=False, observed=True, sort=True)
     out = g["score"].agg(n_cases="size", mean_score="mean")
     out["volume"] = g["volume"].sum()
-    out["mean_penalty"] = 1 - out["mean_score"]
+    out["mean_penalty"] = out["mean_score"]
     out["total_penalty"] = out["n_cases"] * out["mean_penalty"]
-    out["gap"] = (reference - out["mean_score"]).clip(lower=0)
+    out["gap"] = (out["mean_score"] - reference).clip(lower=0)
     if score.dropna().nunique() == 1:
         out["gap"] = 0.0
     out["PI"] = out["volume"] * out["gap"]

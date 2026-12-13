@@ -44,12 +44,12 @@ def test_scope_missingness_modes_and_round_trip(tmp_path):
     # every prepared severity is preserved
     pd.testing.assert_frame_equal(result.violations, severity.reindex(result.violations.index), check_names=False)
     assert np.isnan(result.scores.loc["unscored", "Equal"])
-    assert result.scores.loc["complete", "Equal"] == pytest.approx(2 / 3)
+    assert result.scores.loc["complete", "Equal"] == pytest.approx(1 / 3)
     assert result.scores.loc["partial", "Equal"] == pytest.approx(0.5)
     assert result.coverage("Equal")["partial"] == pytest.approx(2 / 3)
     assert result.coverage("Equal")["outside"] == 1.0
     layered = wise.score(log, norm, mode="layer_balanced")
-    assert layered.scores.loc["partial", "Equal"] == pytest.approx(1 / 3)
+    assert layered.scores.loc["partial", "Equal"] == pytest.approx(2 / 3)
     backlog = wise.prioritize(result, by=native.GROUP, view="Equal", gamma=20).table
     assert int(backlog.n_cases.sum()) == 3
     assert result.check_decomposition() < 1e-12
@@ -90,7 +90,7 @@ def test_zero_view_weight_makes_missingness_view_specific():
     log, norm, _ = native.prepare_native(severity, scope, layers, weights, groups, name="zero-weight")
     result = wise.score(log, norm)
     assert np.isnan(result.scores.loc["partial", "OnlyB"])
-    assert result.scores.loc["outside", "OnlyB"] == 1.0
+    assert result.scores.loc["outside", "OnlyB"] == 0.0
     assert result.coverage("OnlyB")["partial"] == 0.0
 
 

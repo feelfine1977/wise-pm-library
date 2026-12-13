@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "paper": "WISE: Actionable Norm-Based Scoring for Process Mining (Jessen, Fahland, Zerbato), manuscript of 11 October 2026",
-  "description": "Every result item of the paper with its printed values and where they appear. 'value' is the printed value as a number, count, text or flag. Item numbers are stable: the numbers 23, 27, 28 and 34 belonged to results that the manuscript no longer prints and are not reused. A value marked 'input_check' is also enforced by the adapter before anything is computed.",
+  "description": "Every result item of the paper with its printed values and where they appear. 'value' is the printed value as a number, count, text or flag. Item numbers are stable: the numbers 23, 27, 28 and 34 belonged to results that the manuscript no longer prints and are not reused. A value marked 'input_check' is also enforced by the adapter before anything is computed. Score quantities have been converted to the deviation-score convention of version 2; the original manuscript locations identify the reference examples, not the new story evaluation.",
   "kinds": {
     "number": "agrees when |computed - value| <= half a unit of the last printed decimal",
     "count": "agrees when equal",
@@ -75,81 +75,81 @@
         },
         {
           "key": "A.Finance",
-          "quantity": "case A: score under Finance",
-          "printed": "0.6625",
-          "value": 0.6625,
+          "quantity": "case A: deviation score under Finance",
+          "printed": "0.3375",
+          "value": 0.3375,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "A.Logistics",
-          "quantity": "case A: score under Logistics",
-          "printed": "0.8875",
-          "value": 0.8875,
+          "quantity": "case A: deviation score under Logistics",
+          "printed": "0.1125",
+          "value": 0.1125,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "B.Finance",
-          "quantity": "case B: score under Finance",
-          "printed": "0.9667",
-          "value": 0.9667,
+          "quantity": "case B: deviation score under Finance",
+          "printed": "0.0333",
+          "value": 0.0333,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "B.Logistics",
-          "quantity": "case B: score under Logistics",
-          "printed": "0.7000",
-          "value": 0.7,
+          "quantity": "case B: deviation score under Logistics",
+          "printed": "0.3000",
+          "value": 0.3,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "C.Finance",
-          "quantity": "case C: score under Finance",
-          "printed": "0.8700",
-          "value": 0.87,
+          "quantity": "case C: deviation score under Finance",
+          "printed": "0.1300",
+          "value": 0.13,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "C.Logistics",
-          "quantity": "case C: score under Logistics",
-          "printed": "0.9675",
-          "value": 0.9675,
+          "quantity": "case C: deviation score under Logistics",
+          "printed": "0.0325",
+          "value": 0.0325,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "D.Finance",
-          "quantity": "case D: score under Finance",
-          "printed": "0.9000",
-          "value": 0.9,
+          "quantity": "case D: deviation score under Finance",
+          "printed": "0.1000",
+          "value": 0.1,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "D.Logistics",
-          "quantity": "case D: score under Logistics",
-          "printed": "0.9000",
-          "value": 0.9,
+          "quantity": "case D: deviation score under Logistics",
+          "printed": "0.1000",
+          "value": 0.1,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "E.Finance",
-          "quantity": "case E: score under Finance",
-          "printed": "0.1500",
-          "value": 0.15,
+          "quantity": "case E: deviation score under Finance",
+          "printed": "0.8500",
+          "value": 0.85,
           "kind": "number",
           "decimals": 4
         },
         {
           "key": "E.Logistics",
-          "quantity": "case E: score under Logistics",
-          "printed": "0.5500",
-          "value": 0.55,
+          "quantity": "case E: deviation score under Logistics",
+          "printed": "0.4500",
+          "value": 0.45,
           "kind": "number",
           "decimals": 4
         }
@@ -244,7 +244,7 @@
         },
         {
           "key": "pi.gap",
-          "quantity": "illustration: gap of a slice with mean 0.80 against the reference 0.94",
+          "quantity": "illustration: gap of a slice with mean deviation 0.20 against the reference 0.06",
           "printed": "0.14",
           "value": 0.14,
           "kind": "number",
@@ -622,9 +622,9 @@
         },
         {
           "key": "score",
-          "quantity": "score under Balanced",
-          "printed": "0.907045",
-          "value": 0.907045,
+          "quantity": "deviation score under Balanced",
+          "printed": "0.092955",
+          "value": 0.092955,
           "kind": "number",
           "decimals": 6
         },
@@ -2051,33 +2051,33 @@
         },
         {
           "key": "score.Processing effort.A1",
-          "quantity": "Processing effort: score of case A1",
+          "quantity": "Processing effort: deviation score of case A1",
+          "printed": "0.80",
+          "value": 0.8,
+          "kind": "number",
+          "decimals": 2
+        },
+        {
+          "key": "score.Processing effort.A2",
+          "quantity": "Processing effort: deviation score of case A2",
+          "printed": "0.40",
+          "value": 0.4,
+          "kind": "number",
+          "decimals": 2
+        },
+        {
+          "key": "score.Processing effort.B1",
+          "quantity": "Processing effort: deviation score of case B1",
           "printed": "0.20",
           "value": 0.2,
           "kind": "number",
           "decimals": 2
         },
         {
-          "key": "score.Processing effort.A2",
-          "quantity": "Processing effort: score of case A2",
-          "printed": "0.60",
-          "value": 0.6,
-          "kind": "number",
-          "decimals": 2
-        },
-        {
-          "key": "score.Processing effort.B1",
-          "quantity": "Processing effort: score of case B1",
-          "printed": "0.80",
-          "value": 0.8,
-          "kind": "number",
-          "decimals": 2
-        },
-        {
           "key": "score.Processing effort.B2",
-          "quantity": "Processing effort: score of case B2",
-          "printed": "0.80",
-          "value": 0.8,
+          "quantity": "Processing effort: deviation score of case B2",
+          "printed": "0.20",
+          "value": 0.2,
           "kind": "number",
           "decimals": 2
         },
@@ -2203,49 +2203,49 @@
         },
         {
           "key": "score.Financial control.A1",
-          "quantity": "Financial control: score of case A1",
+          "quantity": "Financial control: deviation score of case A1",
+          "printed": "0.20",
+          "value": 0.2,
+          "kind": "number",
+          "decimals": 2
+        },
+        {
+          "key": "score.Financial control.A2",
+          "quantity": "Financial control: deviation score of case A2",
+          "printed": "0.10",
+          "value": 0.1,
+          "kind": "number",
+          "decimals": 2
+        },
+        {
+          "key": "score.Financial control.B1",
+          "quantity": "Financial control: deviation score of case B1",
           "printed": "0.80",
           "value": 0.8,
           "kind": "number",
           "decimals": 2
         },
         {
-          "key": "score.Financial control.A2",
-          "quantity": "Financial control: score of case A2",
-          "printed": "0.90",
-          "value": 0.9,
-          "kind": "number",
-          "decimals": 2
-        },
-        {
-          "key": "score.Financial control.B1",
-          "quantity": "Financial control: score of case B1",
-          "printed": "0.20",
-          "value": 0.2,
-          "kind": "number",
-          "decimals": 2
-        },
-        {
           "key": "score.Financial control.B2",
-          "quantity": "Financial control: score of case B2",
-          "printed": "0.20",
-          "value": 0.2,
+          "quantity": "Financial control: deviation score of case B2",
+          "printed": "0.80",
+          "value": 0.8,
           "kind": "number",
           "decimals": 2
         },
         {
           "key": "reference.Processing effort",
-          "quantity": "Processing effort: reference mean (all four scored cases)",
-          "printed": "0.600",
-          "value": 0.6,
+          "quantity": "Processing effort: reference mean (all four deviation scored cases)",
+          "printed": "0.400",
+          "value": 0.4,
           "kind": "number",
           "decimals": 3
         },
         {
           "key": "mean.Processing effort.Plant A",
-          "quantity": "Processing effort: mean score of the Plant A slice",
-          "printed": "0.40",
-          "value": 0.4,
+          "quantity": "Processing effort: mean deviation score of the Plant A slice",
+          "printed": "0.60",
+          "value": 0.6,
           "kind": "number",
           "decimals": 2
         },
@@ -2274,17 +2274,17 @@
         },
         {
           "key": "reference.Financial control",
-          "quantity": "Financial control: reference mean (all four scored cases)",
-          "printed": "0.525",
-          "value": 0.525,
+          "quantity": "Financial control: reference mean (all four deviation scored cases)",
+          "printed": "0.475",
+          "value": 0.475,
           "kind": "number",
           "decimals": 3
         },
         {
           "key": "mean.Financial control.Plant B",
-          "quantity": "Financial control: mean score of the Plant B slice",
-          "printed": "0.20",
-          "value": 0.2,
+          "quantity": "Financial control: mean deviation score of the Plant B slice",
+          "printed": "0.80",
+          "value": 0.8,
           "kind": "number",
           "decimals": 2
         },

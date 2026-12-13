@@ -2,13 +2,19 @@
 
 WISE provides norm-based process scoring and investigation priorities. This repository accompanies *WISE: Actionable Norm-Based Scoring for Process Mining* by Urszula Jessen, Dirk Fahland and Francesca Zerbato.
 
-WISE (Weighted Insights for Evaluating Efficiency) assesses recorded process execution against explicit business requirements. A **process norm** states the requirements as constraints grouped into layers; a **view** weights the constraints from one stakeholder perspective; every case receives a score from bounded deviation scores; groups of cases (slices) are ranked by the **Priority Index**, the positive gap between the mean score of all scored cases and the slice mean score, scaled by the number of scored cases or by business exposure. Every priority stays linked to the layers, constraints and cases behind it.
+WISE (Weighted Insights for Evaluating Efficiency) assesses recorded process execution against explicit business requirements. A **process norm** states the requirements as constraints grouped into layers; a **view** weights the constraints from one stakeholder perspective; every scored case receives a weighted case deviation score from bounded constraint deviation scores; groups of cases (slices) are ranked by the **Priority Index**, the positive excess of the slice mean deviation score over the mean deviation score of its comparison population, scaled by the number of scored cases or by business exposure. Every priority stays linked to the layers, constraints and cases behind it.
 
 The repository contains
 
 - **the method** as a small Python package, `wise`,
 - **the evaluation notebook**, [WISE on the BPIC 2019 purchase-to-pay log](notebooks/WISE_BPIC19_Evaluation_Story.ipynb), which is the place to start,
 - **additional dataset tests**: reference assessments of three public logs with expected values, and analysis notebooks for eight further BPI Challenge logs.
+
+## Score convention in version 2
+
+`ScoreResult.scores`, exported `score` columns and ranking means are now **deviation scores**: zero means no deviation among the evaluated, positively weighted constraints; larger values mean greater assessed deviation. Unscored cases remain `NaN`. `prioritize` expects this same orientation and computes slice mean minus reference mean. Priority Index values are unchanged for the same constraints, weights and populations.
+
+This changes the meaning of score fields from version 1. To reuse a version-1 score table, convert its score column with `1 - old_score` before passing it to version 2. Do not mix saved scores from the two versions without this conversion. The methods named `penalties` and `penalty` retain their names for compatibility and still return weighted deviations. A user interface may optionally display `1 - score`; that display value is not an input to prioritisation.
 
 ## Install
 

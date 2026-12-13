@@ -2,7 +2,7 @@
 
 Needs pandas, numpy and matplotlib. The module reads the event log, derives one row of features per
 purchase order item, and provides the WISE assessment, score and Priority Index:
-case score = 1 - weighted mean deviation score of the evaluated constraints; Priority Index = n x positive underperformance gap.
+case deviation score = weighted mean deviation over evaluated constraints; Priority Index = n x positive excess over the reference mean.
 The norms themselves are defined in the notebook.
 """
 import hashlib
@@ -64,6 +64,28 @@ def sha256(path):
     return h.hexdigest()
 
 
+def slice_key(cases, columns):
+    """Keep every case in a slice, including missing attribute values."""
+    parts = []
+    for col in columns:
+        label = "(missing spend area)" if col == "spend" else f"(missing {col})"
+        values = cases[col].astype("string")
+        if values.eq(label).any():
+            raise ValueError(f"{col}: {label!r} is reserved for missing values")
+        parts.append(values.fillna(label))
+    if not parts:
+        raise ValueError("at least one slice attribute is required")
+    key = parts[0]
+    for part in parts[1:]:
+        key = key + " | " + part
+    return key.to_numpy()
+
+
+def leading(table, n=5):
+    """At most n positive-priority slices, retaining the declared tie order."""
+    return table.loc[table.PI > 0].head(n)
+
+
 def load(src):
     """Read the BPIC'19 CSV and derive one row of features per purchase order item."""
     df = pd.read_csv(src, encoding="cp1252", usecols=list(COLS), dtype={"case Purchasing Document": str}).rename(columns=COLS)
@@ -107,7 +129,7 @@ def load(src):
     F.ready = F.t_ir.where(F.two_way, np.maximum(F.t_ir, F.t_gr)).where(F.t_ir.notna() & (F.two_way | F.t_gr.notna()))
     c = df[(df.act == "Clear Invoice") & df.ok][["case", "ts"]].merge(F.ready.rename("a"), left_on="case", right_index=True)
     F.days = ((c[c.ts >= c.a].groupby("case").ts.min().reindex(idx)) - F.ready).dt.total_seconds() / 86400
-    F.key = {"spend_flow": (cases.spend + " | " + cases.flow).to_numpy(), "company_spend": (cases.company + " | " + cases.spend).to_numpy(),
+    F.key = {"spend_flow": slice_key(cases, ["spend", "flow"]), "company_spend": slice_key(cases, ["company", "spend"]),
              "vendor": cases.vendor.str.replace("vendorID_", "").to_numpy(), "document": cases.po.to_numpy()}
     return F
 
@@ -145,7 +167,7 @@ def share(A, cid, mask):
 
 def case_deviation(A, layer_weights):
     """Case deviation score under a view: weighted mean deviation score over the evaluated constraints. Raw weight of a constraint = layer weight / constraints in the layer."""
-    w = np.array([layer_weights[l] / (A.lay == l).sum() for l in A.lay])
+    w = np.array([layer_weights.get(l, 0) / (A.lay == l).sum() for l in A.lay])
     Z = (A.E * w).sum(1)
     return np.where(Z > 0, (A.E * w * A.NU).sum(1) / np.where(Z > 0, Z, 1), np.nan)
 
@@ -157,7 +179,7 @@ def layer_deviation(A):
 
 
 def view_deviation(P, weights):
-    """Case deviation score under a view given as layer weights: weighted mean of the layer deviation scores over the layers that are evaluated and have positive weight."""
+    """Alternative layer-balanced score (not used by the paper or story notebook): weighted mean of the layer deviation scores over the layers that are evaluated and have positive weight."""
     w = np.array([weights.get(l, 0) for l in P.columns], float)
     X = P.to_numpy()
     ok = ~np.isnan(X) & (w > 0)
@@ -166,16 +188,21 @@ def view_deviation(P, weights):
 
 
 def priority(pen, key, family=None, gamma=0.0, mask=None):
-    """Priority Index per slice: n x positive underperformance gap. `pen` is the case deviation score (1 - case score).
+    """Priority Index per slice: n x positive excess over the reference. `pen` is the case deviation score.
     Comparison reference: all scored cases, or the scored cases of the same flow family when `family` is given."""
     g = pd.DataFrame({"pen": np.asarray(pen), "key": np.asarray(key), "fam": "all" if family is None else np.asarray(family)})
+    if g.key.isna().any() and g.key.eq("(missing)").any():
+        raise ValueError("'(missing)' is reserved for missing slice keys")
+    g["key"] = g.key.fillna("(missing)")
     g = g[g.pen.notna()]
     g["gap"] = g.pen - g.groupby("fam").pen.transform("mean")
     if mask is not None:
         g = g[np.asarray(mask)[g.index]]
     t = g.groupby("key").agg(n=("pen", "size"), mean_deviation=("pen", "mean"), signed=("gap", "sum"))
     t["PI"] = t.signed.clip(lower=0) * (t.n / (t.n + gamma))
-    return t.sort_values("PI", ascending=False)
+    # Priority descending, scored count descending, then key; missing labels last on a tie.
+    return t.sort_index(key=lambda keys: pd.Index([(str(k).startswith("(missing"), str(k)) for k in keys], tupleize_cols=False)).sort_values(
+        ["PI", "n"], ascending=[False, False], kind="stable")
 
 
 def concentration(t):
@@ -414,8 +441,8 @@ def story_graph():
         "Every problem is visible in a constraint, but one combined ranking puts Packaging DF2 first in all five views."], FF)
     arrow(48, 68, 54, 68)
     arrow(26, 58.5, 26, 47.5, color=ORANGE, lw=1.3)
-    note(29, 53, ["What the assessment shows about the ranking:", "Timeliness contributes 0.046 of the 0.066 mean deviation score",
-                  "the three leading slices are identical in all five views"])
+    note(29, 53, ["What the assessment shows about the ranking:", "Timeliness contributes 0.050 of the 0.064 mean deviation score",
+                  "the first two slices are identical in all five views"])
     box(4, 33.5, 94, 14, "Step 3  One Priority Index per layer: the slice × layer table", [
         "Priority Index under single-layer views. Slices: spend area × flow type. Two combined views: "
         "Compliance (Flow, Value, Rework) ranks Logistics DF1 first; Payment performance (adds Timeliness) ranks Packaging DF2 first."],
@@ -434,3 +461,13 @@ def story_graph():
     box(54, -1.5, 44, 11.5, "Close", ["Answers to the five parts of the question, next steps for the company, and what stays open."], FQ, wrap=40, tag="Section 9")
     arrow(48, 4.2, 54, 4.2)
     return fig
+
+
+def layer_contributions(A, layer_weights):
+    """Section III: fixed raw constraint weights, renormalised over evaluated constraints per case."""
+    w = np.array([layer_weights.get(l, 0) / (A.lay == l).sum() for l in A.lay], dtype=float)
+    Z = (A.E * w).sum(axis=1)
+    parts = np.divide(A.NU * A.E * w, Z[:, None], out=np.zeros_like(A.NU, dtype=float), where=Z[:, None] > 0)
+    result = pd.DataFrame({l: parts[:, A.lay == l].sum(axis=1) for l in A.layers})
+    result.loc[Z == 0, :] = np.nan
+    return result

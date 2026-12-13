@@ -2,7 +2,7 @@
 
 The subpackage `wise.evaluation` holds reference assessments of three public logs (BPI Challenge 2019, BPI Challenge 2013 incidents, BPI Challenge 2017). They are additional tests of the library: each result item below has an expected value, and the library must compute the same value. They are separate from the evaluation described in [EVALUATION.md](../../EVALUATION.md), which uses its own norms.
 
-The expected values were recorded with version 1.0.0 of this library. In the tables, *printed* means the expected value as it was recorded then, and the column *Place* gives the section, table or page of the document for which the value was first recorded. The purchase-to-pay norm of these assessments has ten criteria in four layers.
+These reference assessments were originally recorded with version 1.0.0. In version 2.0.0, score quantities are converted to deviation scores (one minus their former value); constraint values, case counts and Priority Index values are unchanged. These assessments use the older reference norms, not the story notebook's refined norm. In the tables, *printed* means the expected value, with score quantities converted to the current convention, and the column *Place* gives the section, table or page of the document for which the value was first recorded. The purchase-to-pay norm of these assessments has ten criteria in four layers.
 
 The tables were produced by `python scripts/evaluate_paper.py` with version 1.0.1 of this library (Python 3.12.10, NumPy 2.5.4, pandas 3.0.6, macOS, arm64) from the three public logs named in the README. `tests/test_paper_evaluation.py` makes the same comparison and is skipped when the logs are not supplied.
 
@@ -146,16 +146,16 @@ In the last column, *input check* marks a value that cannot differ (see above) a
 | 1 | case E: violation of c1 | 1 | 1 | agrees |  |
 | 1 | case E: violation of c2 | 1 | 1 | agrees |  |
 | 1 | case E: violation of c3 | 1 | 1 | agrees |  |
-| 1 | case A: score under Finance | 0.6625 | 0.6625 | agrees |  |
-| 1 | case A: score under Logistics | 0.8875 | 0.8875 | agrees |  |
-| 1 | case B: score under Finance | 0.9667 | 0.9666666667 | agrees |  |
-| 1 | case B: score under Logistics | 0.7000 | 0.7 | agrees |  |
-| 1 | case C: score under Finance | 0.8700 | 0.87 | agrees |  |
-| 1 | case C: score under Logistics | 0.9675 | 0.9675 | agrees |  |
-| 1 | case D: score under Finance | 0.9000 | 0.9 | agrees |  |
-| 1 | case D: score under Logistics | 0.9000 | 0.9 | agrees |  |
-| 1 | case E: score under Finance | 0.1500 | 0.15 | agrees |  |
-| 1 | case E: score under Logistics | 0.5500 | 0.55 | agrees |  |
+| 1 | case A: deviation score under Finance | 0.3375 | 0.3375 | agrees |  |
+| 1 | case A: deviation score under Logistics | 0.1125 | 0.1125 | agrees |  |
+| 1 | case B: deviation score under Finance | 0.0333 | 0.0333333333 | agrees |  |
+| 1 | case B: deviation score under Logistics | 0.3000 | 0.3 | agrees |  |
+| 1 | case C: deviation score under Finance | 0.1300 | 0.13 | agrees |  |
+| 1 | case C: deviation score under Logistics | 0.0325 | 0.0325 | agrees |  |
+| 1 | case D: deviation score under Finance | 0.1000 | 0.1 | agrees |  |
+| 1 | case D: deviation score under Logistics | 0.1000 | 0.1 | agrees |  |
+| 1 | case E: deviation score under Finance | 0.8500 | 0.85 | agrees |  |
+| 1 | case E: deviation score under Logistics | 0.4500 | 0.45 | agrees |  |
 | 2 | sat(8; 10, 20) | 0 | 0 | agrees |  |
 | 2 | sat(15; 10, 20) | 0.25 | 0.25 | agrees |  |
 | 2 | sat(20; 10, 20) | 0.5 | 0.5 | agrees |  |
@@ -166,7 +166,7 @@ In the last column, *input check* marks a value that cannot differ (see above) a
 | 2 | occurrence limit c5 at three goods receipts | ≈ 0.33 | 0.3333333333 | agrees |  |
 | 2 | occurrence limit c5 at four goods receipts | ≈ 0.67 | 0.6666666667 | agrees |  |
 | 2 | occurrence limit c5 at five goods receipts | 1 | 1 | agrees |  |
-| 2 | illustration: gap of a slice with mean 0.80 against the reference 0.94 | 0.14 | 0.14 | agrees |  |
+| 2 | illustration: gap of a slice with mean deviation 0.20 against the reference 0.06 | 0.14 | 0.14 | agrees |  |
 | 2 | illustration: Priority Index of that slice with 240 scored cases | 33.6 | 33.6 | agrees |  |
 | 3 | events | 1,595,923 | 1595923 | agrees | input check |
 | 3 | purchase-order items (scored cases) | 251,734 | 251734 | agrees | input check |
@@ -204,7 +204,7 @@ In the last column, *input check* marks a value that cannot differ (see above) a
 | 12 | criteria evaluable under Balanced | seven | 7 | agrees |  |
 | 12 | contribution of C04 to the penalty | ≈ 0.092955 | 0.09295469577 | agrees |  |
 | 12 | other evaluated criteria that contribute | none (the other six contribute zero) | 0 | agrees |  |
-| 12 | score under Balanced | 0.907045 | 0.9070453042 | agrees |  |
+| 12 | deviation score under Balanced | 0.092955 | 0.0929546958 | agrees |  |
 | 12 | state of C05 | outside scope | out_of_scope | agrees |  |
 | 12 | state of C09 | unavailable | missing_resource_evidence | agrees |  |
 | 12 | state of C10 | unavailable | missing_resource_evidence | agrees |  |
@@ -363,10 +363,10 @@ In the last column, *input check* marks a value that cannot differ (see above) a
 | 41 | Processing effort, case B2: weighted deviation, release limit | 0.00 | 0 | agrees |  |
 | 41 | Processing effort, case B2: weighted deviation, no forwarding | 0.00 | 0 | agrees |  |
 | 41 | Processing effort, case B2: weighted deviation, required release record | 0.20 | 0.2 | agrees |  |
-| 41 | Processing effort: score of case A1 | 0.20 | 0.2 | agrees |  |
-| 41 | Processing effort: score of case A2 | 0.60 | 0.6 | agrees |  |
-| 41 | Processing effort: score of case B1 | 0.80 | 0.8 | agrees |  |
-| 41 | Processing effort: score of case B2 | 0.80 | 0.8 | agrees |  |
+| 41 | Processing effort: deviation score of case A1 | 0.80 | 0.8 | agrees |  |
+| 41 | Processing effort: deviation score of case A2 | 0.40 | 0.4 | agrees |  |
+| 41 | Processing effort: deviation score of case B1 | 0.20 | 0.2 | agrees |  |
+| 41 | Processing effort: deviation score of case B2 | 0.20 | 0.2 | agrees |  |
 | 41 | Financial control: weight of release limit | 0.10 | 0.1 | agrees |  |
 | 41 | Financial control: weight of no forwarding | 0.10 | 0.1 | agrees |  |
 | 41 | Financial control: weight of required release record | 0.80 | 0.8 | agrees |  |
@@ -382,17 +382,17 @@ In the last column, *input check* marks a value that cannot differ (see above) a
 | 41 | Financial control, case B2: weighted deviation, release limit | 0.00 | 0 | agrees |  |
 | 41 | Financial control, case B2: weighted deviation, no forwarding | 0.00 | 0 | agrees |  |
 | 41 | Financial control, case B2: weighted deviation, required release record | 0.80 | 0.8 | agrees |  |
-| 41 | Financial control: score of case A1 | 0.80 | 0.8 | agrees |  |
-| 41 | Financial control: score of case A2 | 0.90 | 0.9 | agrees |  |
-| 41 | Financial control: score of case B1 | 0.20 | 0.2 | agrees |  |
-| 41 | Financial control: score of case B2 | 0.20 | 0.2 | agrees |  |
-| 41 | Processing effort: reference mean (all four scored cases) | 0.600 | 0.6 | agrees |  |
-| 41 | Processing effort: mean score of the Plant A slice | 0.40 | 0.4 | agrees |  |
+| 41 | Financial control: deviation score of case A1 | 0.20 | 0.2 | agrees |  |
+| 41 | Financial control: deviation score of case A2 | 0.10 | 0.1 | agrees |  |
+| 41 | Financial control: deviation score of case B1 | 0.80 | 0.8 | agrees |  |
+| 41 | Financial control: deviation score of case B2 | 0.80 | 0.8 | agrees |  |
+| 41 | Processing effort: reference mean (all four deviation scored cases) | 0.400 | 0.4 | agrees |  |
+| 41 | Processing effort: mean deviation score of the Plant A slice | 0.60 | 0.6 | agrees |  |
 | 41 | Processing effort: Priority Index of Plant A | 0.40 | 0.4 | agrees |  |
 | 41 | Processing effort: Priority Index of Plant B | 0 | 0 | agrees |  |
 | 41 | Processing effort: first priority | Plant A | Plant A | agrees |  |
-| 41 | Financial control: reference mean (all four scored cases) | 0.525 | 0.525 | agrees |  |
-| 41 | Financial control: mean score of the Plant B slice | 0.20 | 0.2 | agrees |  |
+| 41 | Financial control: reference mean (all four deviation scored cases) | 0.475 | 0.475 | agrees |  |
+| 41 | Financial control: mean deviation score of the Plant B slice | 0.80 | 0.8 | agrees |  |
 | 41 | Financial control: Priority Index of Plant A | 0 | 0 | agrees |  |
 | 41 | Financial control: Priority Index of Plant B | 0.65 | 0.65 | agrees |  |
 | 41 | Financial control: first priority | Plant B | Plant B | agrees |  |

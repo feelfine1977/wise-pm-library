@@ -22,15 +22,15 @@ def _frame(seed=0):
 
 @pytest.mark.paper
 def test_pi_illustration_from_the_paper():
-    # μ̄ = 0.94, μ_s = 0.80, n_s = 240 → gap 0.14, PI = 33.6
-    df = pd.DataFrame({"slice": ["big"] * 240 + ["rest"] * 760, "score": [0.80] * 240 + [0.94 + 0.14 * 240 / 760] * 760})
+    # μ̄ = 0.06, μ_s = 0.20, n_s = 240 → gap 0.14, PI = 33.6
+    df = pd.DataFrame({"slice": ["big"] * 240 + ["rest"] * 760, "score": [0.20] * 240 + [0.06 - 0.14 * 240 / 760] * 760})
     backlog = wise.prioritize(df, "slice")
     table = backlog.table
     assert table.index.name == "slice"
-    assert table.loc["big", "global_mean"] == pytest.approx(0.94)
+    assert table.loc["big", "global_mean"] == pytest.approx(0.06)
     assert table.loc["big", "gap"] == pytest.approx(0.14)
     assert table.loc["big", "PI"] == pytest.approx(33.6)
-    assert table.loc["rest", "PI"] == 0.0  # at or above the reference: zero priority
+    assert table.loc["rest", "PI"] == 0.0  # at or below the reference: zero priority
     assert list(table.columns) == ["n_cases", "mean_score", "volume", "gap", "PI", "stable_mean", "stable_gap", "stable_PI", "global_mean"]
     assert "slice" in wise.prioritize(df, ["slice"], as_index=False).table.columns
 
@@ -45,12 +45,12 @@ def test_illustrative_invoice_assessment_of_figure_2():
     result = wise.score(log, norm)
     assert result.mode == "flat" and result.evaluated.all().all()
     assert result.violations.loc[["A1", "A2", "B1", "B2"]].to_numpy().tolist() == [[1, 1, 0], [1, 0, 0], [0, 0, 1], [0, 0, 1]]
-    assert result.scores["Processing effort"].tolist() == pytest.approx([0.20, 0.60, 0.80, 0.80])
-    assert result.scores["Financial control"].tolist() == pytest.approx([0.80, 0.90, 0.20, 0.20])
+    assert result.scores["Processing effort"].tolist() == pytest.approx([0.80, 0.40, 0.20, 0.20])
+    assert result.scores["Financial control"].tolist() == pytest.approx([0.20, 0.10, 0.80, 0.80])
     effort = wise.prioritize(result, by=["plant", "document_type"], view="Processing effort").table
     control = wise.prioritize(result, by=["plant", "document_type"], view="Financial control").table
     assert effort.index[0] == ("Plant A", "Type X") and control.index[0] == ("Plant B", "Type X")
-    assert effort["global_mean"].iloc[0] == pytest.approx(0.600) and control["global_mean"].iloc[0] == pytest.approx(0.525)
+    assert effort["global_mean"].iloc[0] == pytest.approx(0.400) and control["global_mean"].iloc[0] == pytest.approx(0.475)
     assert effort["PI"].tolist() == pytest.approx([0.40, 0.0]) and control["PI"].tolist() == pytest.approx([0.65, 0.0])
     assert effort["n_cases"].tolist() == [2, 2]
 
@@ -98,7 +98,7 @@ def test_tie_order_is_index_then_scored_cases_then_key():
 
 
 def test_only_scored_cases_enter_and_unscored_slices_are_not_ranked():
-    df = pd.DataFrame({"slice": ["a", "a", "b", "c"], "score": [0.2, np.nan, 0.8, np.nan]})
+    df = pd.DataFrame({"slice": ["a", "a", "b", "c"], "score": [0.8, np.nan, 0.2, np.nan]})
     table = wise.prioritize(df, "slice").table
     assert list(table.index) == ["a", "b"]
     assert table.loc["a", "n_cases"] == 1
@@ -112,7 +112,7 @@ def test_only_scored_cases_enter_and_unscored_slices_are_not_ranked():
 
 
 def test_a_missing_slice_key_is_an_explicit_slice():
-    df = pd.DataFrame({"slice": ["a", None, None, "b"], "score": [0.9, 0.1, 0.3, 0.9]})
+    df = pd.DataFrame({"slice": ["a", None, None, "b"], "score": [0.1, 0.9, 0.7, 0.1]})
     table = wise.prioritize(df, "slice").table
     assert wise.MISSING_KEY == "(missing)"
     assert table.index[0] == wise.MISSING_KEY
@@ -229,14 +229,14 @@ def test_signed_layer_contributions_with_shrinkage_and_exposure():
 
 @pytest.mark.paper
 def test_top_k_overlap_is_the_jaccard_similarity_of_positive_shortlists():
-    first = wise.prioritize(pd.DataFrame({"slice": list("abcd"), "score": [0.1, 0.2, 0.9, 0.9]}), "slice")
-    second = wise.prioritize(pd.DataFrame({"slice": list("abcd"), "score": [0.1, 0.9, 0.2, 0.9]}), "slice")
+    first = wise.prioritize(pd.DataFrame({"slice": list("abcd"), "score": [0.9, 0.8, 0.1, 0.1]}), "slice")
+    second = wise.prioritize(pd.DataFrame({"slice": list("abcd"), "score": [0.9, 0.1, 0.8, 0.1]}), "slice")
     assert wise.top_k_overlap(first, first, k=2) == 1.0
     assert wise.top_k_overlap(first, second, k=2) == pytest.approx(1 / 3)  # {a, b} and {a, c}
     assert wise.top_k_overlap(first, second, k=1) == 1.0
     assert wise.top_k_overlap(first.table, second.table, k=2) == pytest.approx(1 / 3)
     # slices without positive priority are not part of a shortlist
-    zero = pd.DataFrame({"slice": list("xyzw"), "score": [0.9, 0.9, 0.9, 0.1]})
+    zero = pd.DataFrame({"slice": list("xyzw"), "score": [0.1, 0.1, 0.1, 0.9]})
     assert wise.top_k_overlap(wise.prioritize(zero, "slice"), wise.prioritize(zero.iloc[::-1], "slice"), k=3) == 1.0
     other_keys = wise.prioritize(pd.DataFrame({"other": list("ab"), "score": [0.1, 0.9]}), "other")
     with pytest.raises(NormError, match="different slice keys"):

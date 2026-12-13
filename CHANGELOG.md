@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased — evaluation correction, 10 December 2026
+
+- The BPIC19 story and paper figures now use the fixed raw constraint weights of Section III in both passes. Layer contributions use the same per-case denominator as the case score. The alternative layer-balanced helper remains available but is not used for these results.
+- Recalculated combined-view priorities: Compliance 690.6 (Logistics DF1), Payment performance 3940.8 (Packaging DF2). Single-layer results are unchanged.
+- Documents and vendors use one reference over all scored cases; spend/flow rankings retain separate invoiced and consignment populations. Under Compliance, 5,568 of 74,382 documents account for 80% of priority.
+- Updated the explanatory figures and added missing-evidence scoring regression tests.
+
+## 2.0.0 — 22 November 2026
+
+- Case scores now mean deviation (higher is worse), consistent with Sections II–IV of the revised paper. Slice gaps and stabilised gaps use slice minus reference; layer contributions sum directly to the score. Optional complementing is presentation only. This is a breaking change to the semantics of score fields, including supplied DataFrames and exported means.
+- Updated the independent reference arithmetic, examples, expected score values and regression checks. Priority Index values and constraint assessments are preserved for unchanged inputs.
+- The BPIC'19 story retains missing spend areas as explicit slices, declares deterministic ties, and compares only positive-priority shortlists. Notebook outputs and figures are regenerated from the original log.
+
+
 The method and primary evaluation are frozen to the paper *WISE: Actionable Norm-Based Scoring for Process Mining*. A change to a printed number, norm, adapter configuration or expected value requires a new numbered version; tags are never moved. Notebook and documentation revisions that preserve those results are recorded separately below. Use the newest version listed below; each entry says what differs from the version before it.
 
 ## 1.0.1
