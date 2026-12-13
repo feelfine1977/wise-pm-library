@@ -1695,14 +1695,15 @@ def fig_leading_documents(g, flagged):
     y = np.arange(len(g))[::-1]
     fig, ax = plt.subplots(figsize=(W, 0.27 * len(g) + 1.5))
     fig.subplots_adjust(left=0.2, right=0.8, top=0.8, bottom=0.11)
-    parts = [("deleted", "deleted items", OTHER, None), ("recent", "items created from September 2018 on", GRID, "////"), ("remaining", "all other items", NAVY, None)]
+    parts = [("deleted", "deleted items", OTHER, None), ("recent", "other items created from September 2018", GRID, "////"), ("remaining", "earlier non-deleted items", NAVY, None)]
     left = np.zeros(len(g))
     for col, label, colour, hatch in parts:
         ax.barh(y, g[col].to_numpy() * 100, left=left, height=0.66, color=colour, edgecolor=SURFACE if hatch is None else MUTED, lw=1.0 if hatch is None else 0.4, hatch=hatch)
         left = left + g[col].to_numpy() * 100
     for yi, (po, r), f in zip(y, g.iterrows(), flagged):
         ax.text(1.02, yi, f"{int(r['items'])} items" if r["items"] > 1 else "1 item", transform=ax.get_yaxis_transform(), fontsize=8.5, va="center", color=INK2)
-        ax.text(1.14, yi, "mostly deleted or recent" if f else "", transform=ax.get_yaxis_transform(), fontsize=8.5, va="center")
+        majority = "mostly deleted" if r.deleted > .5 else "mostly recent"
+        ax.text(1.14, yi, majority if f else "", transform=ax.get_yaxis_transform(), fontsize=8.5, va="center")
     ax.set_yticks(y, [f"{k + 1}.  {po}" for k, po in enumerate(g.index)], fontsize=8.6)
     ax.set_xlim(0, 100)
     ax.set_ylim(-0.7, len(g) - 0.3)
@@ -1710,8 +1711,8 @@ def fig_leading_documents(g, flagged):
     _legend_patches(ax, [(l, c) if h is None else (l, c, h) for _, l, c, h in parts], bbox_to_anchor=(-0.25, 1.0))
     _bare(ax)
     _title(ax, "What would a reviewer find in the twenty leading documents?",
-           f"The 20 purchasing documents with the largest Priority Index in the first pass (view with equal layer weights), by rank. Each bar splits the items of a document.\n"
-           f"{int(np.sum(flagged))} of the 20 documents consist mostly of deleted or recently created items.", pad=28)
+           "First norm, equal layer weights. Each row shows all items of one purchasing document in rank order.\n"
+           f"{int((g.deleted > .5).sum())} documents have a majority of deleted items. In {int(np.sum(flagged & (g.deleted.to_numpy() <= .5)))} others, most items were created from September 2018 onwards.", pad=28)
     return fig
 
 
@@ -1914,7 +1915,8 @@ def fig_state_alluvial(A1, A2, ids, title, sub):
         fl = {(STATE_NAME[i], STATE_NAME[j]): int(((a == i) & (b == j)).sum()) for i in range(4) for j in range(4)}
         _alluvial(ax, [left, right], [fl], colours, gap=0.06, width=0.03, value_line=False, size=8.6)
         ax.set_xlim(-0.62, 1.62)
-        ax.text(-0.62, 1.06, CONSTRAINT[cid], fontsize=10, fontweight="bold", va="bottom")
+        short = {"A1": "A1  Receipt", "A2": "A2  Invoice receipt", "A3": "A3  Clearing"}
+        ax.text(-0.62, 1.06, short.get(cid, CONSTRAINT[cid]), fontsize=10, fontweight="bold", va="bottom")
         ax.text(0, 1.06, "first norm", fontsize=8.8, color=INK2, ha="center", va="bottom")
         ax.text(1, 1.06, "refined norm", fontsize=8.8, color=INK2, ha="center", va="bottom")
     _title(np.atleast_1d(axes)[0], title, sub, pad=30)

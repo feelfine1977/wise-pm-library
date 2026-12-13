@@ -40,11 +40,19 @@ Extras: `figures` (Matplotlib), `notebook` (Matplotlib and Jupyter), `test` (pyt
 | 2 | Preparation: the company's question, the evaluation questions, the event log, cases and slices | Section 4.1 |
 | 3 | Phase 1: the first process norm from the process owner's words, where each constraint applies, the scales, the views | Section 4.2 |
 | 4 | First priorities and refinement: the first pass, what it shows about the norm, the refined norm, payment time as a measurement, six views, the second pass | Section 4.3 |
-| 5 | Findings: the path from a priority to the events of one case, five findings with their next steps, documents and vendors | Section 4.4 |
-| 6 | Further analyses: other slicing schemes, changed settings | not in the paper |
+| 5 | Findings: the path from a priority to two item histories, five findings with their next steps, documents and vendors | Section 4.4 |
+| 6 | Additional slicing schemes and sensitivity to settings | Observation periods in Section 4.5 |
 | 7 | Discussion: answers to the company's question and to the evaluation questions, what stays open | Section 4.5 |
 
-The notebook draws the three figures of Section 4 of the paper and saves them in `notebooks/figures/`. Its other figures are additions that the paper has no room for. The functions for the paper figures are in `notebooks/wise_paper_figures.py`, those for the detail figures in `notebooks/wise_notebook_figures.py`; `notebooks/make_paper_figures.py` draws the paper figures without the notebook.
+The evaluation notebook and the [extended notebook](notebooks/WISE_BPIC19_Extended_Story.ipynb) both draw Figures 4–9 using [wise_v6_figures.py](notebooks/wise_v6_figures.py). The extended notebook traces the findings to individual purchases. The notebooks also include supporting charts. The earlier layouts in `wise_paper_figures.py` and the supplementary `story_overview` chart are separate from the current six figures.
+
+To regenerate the six figures as PDF and PNG outside Jupyter, run the [figure script](notebooks/make_paper_figures.py) from the repository root with the original CSV and an output folder.
+
+```sh
+python notebooks/make_paper_figures.py notebooks/data/BPI_Challenge_2019.csv outputs/figures
+```
+
+The outputs in figure order are `evaluation_workflow`, `slice_priorities`, `finding_rates`, `explanation_path`, `service_amounts` and `cancellations`. Figure 7 combines the layer breakdown and both item histories. The script retains `finding_rates_paper` as a second filename for Figure 6.
 
 The notebook is saved with its outputs and can be read without running it. [EVALUATION.md](EVALUATION.md) summarises its questions, norms, results and findings. The norms are defined in the notebook itself, so every constraint can be read where it is used; the functions it calls are in [`notebooks/wise_story.py`](notebooks/wise_story.py). Its last cell compares the numbers quoted in the text with the computed values and stops with an error if one differs.
 
@@ -175,8 +183,10 @@ src/wise/evaluation/          reference assessments of three logs (additional te
 scripts/                      evaluate_paper.py, replay_native.py, verify_data.py
 notebooks/
   WISE_BPIC19_Evaluation_Story.ipynb   the evaluation notebook
-  wise_story.py                        functions used by it
-  wise_paper_figures.py                the figures of Section 4 of the paper
+  WISE_BPIC19_Extended_Story.ipynb     detailed evaluation and item histories
+  wise_story.py                        shared scoring and data functions
+  wise_v6_figures.py                   Figures 4–9 in both notebooks
+  wise_paper_figures.py                earlier figure layouts
   wise_notebook_figures.py             detail figures of the notebook
   make_paper_figures.py                draws the paper figures without the notebook
   figures/                             the figures written by the notebook

@@ -1,6 +1,6 @@
 # Evaluation: WISE on the BPI Challenge 2019 log
 
-This document summarises the evaluation of WISE on the BPI Challenge 2019 purchase-to-pay log. The complete evaluation, with every constraint, every number and the reason for every step, is the notebook [`notebooks/WISE_BPIC19_Evaluation_Story.ipynb`](notebooks/WISE_BPIC19_Evaluation_Story.ipynb). All numbers below are computed there; its last cell compares the numbers quoted in its text with the computed values.
+This document summarises the evaluation of WISE on the BPI Challenge 2019 purchase-to-pay log. The [evaluation notebook](notebooks/WISE_BPIC19_Evaluation_Story.ipynb) reproduces both passes, Figures 4–9 and the numerical checks. The [extended notebook](notebooks/WISE_BPIC19_Extended_Story.ipynb) follows each finding to individual items.
 
 Scores throughout the calculation are deviation scores: larger values mean greater assessed deviation. The Priority Index uses the positive excess of the slice mean over its comparison reference. A higher-is-better display can optionally show one minus the score; it is not used in the calculation.
 
@@ -22,19 +22,21 @@ Answering this question is the task. The evaluation asks whether WISE does the t
 
 | ID | Evaluation question | It fails if | Result |
 |---|---|---|---|
-| EQ1 | Can the owner's stated requirements be written as a WISE norm? | a requirement cannot be expressed, or needs data the log does not have | Twelve constraints: ten use the five constraint types, two need an order constraint, three rest on what a sentence implies. The refined norm adds three constraints of our own |
-| EQ2 | Do the leading priorities point where the requirements are most often broken? | a priority only reflects size, missing data or an artefact | Each leading slice shows a large difference in a plain rate, so the priorities are not an effect of slice size. Whether a deviation is a real problem is left to the first check |
-| EQ3 | Can a priority be traced back to a constraint, to cases and to the recorded events? | the explanation does not match the records | Every leading slice followed to one constraint, to vendors and documents; one case to its events. The drill-down also corrected the norm once |
+| EQ1 | Can the owner's stated requirements be written as a WISE norm? | a requirement cannot be expressed, or needs data the log does not have | Nine of the twelve constraints use types from the catalogue. A4 and A5 need an order comparison and B3 a one-sided balance. The refined norm adds T1, C3 and C4 |
+| EQ2 | Do the leading priorities reflect deviations from the norm? | a priority only reflects size, missing data or an artefact | Higher rates in the leading slices show that size alone cannot explain their priority. The same slice leads each view at 60, 90 and 120 days |
+| EQ3 | Can a priority be traced back to a constraint, to cases and to the recorded events? | the explanation does not match the records | Figure 7 follows Logistics DF1 from the Compliance ranking through Flow and A2 to two item histories. Reviewing the events also led to the restriction of A5 |
 | EQ4 | Do different views lead to different priorities? | every view gives the same list | Weights on one combined score did not separate the perspectives, in step 1 and in step 2. One Priority Index per layer and the two combined views do |
 | EQ5 | Are the priorities stable when assessment settings are changed within reason? | the order flips under small changes | Value and Rework retain all five positive-priority slices; Flow and Compliance retain at least four. Timeliness retains Packaging first; lower priorities depend on the scale |
 
-## The evaluation in three steps
+## Two passes through WISE
+
+The first pass uses the challenge requirements (Step 1 below). The second pass refines the norm (Step 2) and ranks the slices under six views (Step 3).
 
 | Step | What is done | What the assessment shows | Why the next step follows |
 |---|---|---|---|
-| 1. A norm from the owner's words | Twelve constraints are taken sentence by sentence from the challenge description, in three layers: Flow, Value, Invoice rework. All 251,734 cases are scored. | Logistics DF1 has the highest Priority Index in every view. Below it, 16 of the 20 leading documents and the leading vendor consist mostly of deleted or recently created items. | The list says something about the norm, not about the process: the norm judges cases that cannot be judged yet. |
-| 2. The refined norm | Deleted items leave the business scope; constraints that wait for an event need 90 days of observation; clearing before receipt is assessed only for recorded invoices; the value constraints become one; Timeliness is added as a layer of its own; Rework is widened. 242,895 cases are scored. | Missing invoice receipts fall from 25,857 to 7,931 and missing clearings from 28,086 to 3,153. Every kind of deviation is visible in a constraint, but one combined ranking puts Packaging DF2 first in all five views. | Timeliness contributes 0.050 of the 0.064 mean case deviation score. One concern hides the others, and the company asks about them separately. |
-| 3. One Priority Index per layer | The Priority Index is computed under four single-layer views and two combined views, Compliance (Flow, Value, Rework) and Payment performance (adds Timeliness). | Each layer has one clearly leading slice, in three different places. The two combined views put different slices first. | This step was taken after the weighted views had failed; it answers a negative result. |
+| 1. A norm from the owner's words | Twelve constraints are taken sentence by sentence from the challenge description, in three layers: Flow, Value, Invoice rework. All 251,734 cases are scored. | Logistics DF1 has the highest Priority Index in every view. Under equal layer weights, five of the first twenty documents consist mostly of deleted items. In eleven others, most items were created from September 2018 onwards. | We need to establish which requirements still apply and how long items have been observed. |
+| 2. The refined norm | Deleted items leave the business scope; A1 to A3 require 90 days of observation; clearing before receipt is assessed only for recorded invoices; the value constraints become one; Timeliness is added as a layer of its own; Rework is widened. 242,895 cases are scored. | Missing invoice receipts fall from 25,857 to 7,931 and missing clearings from 28,086 to 3,153. Every kind of deviation is visible in a constraint, but one combined ranking puts Packaging DF2 first in all five views. | Timeliness contributes 0.050 of the 0.064 mean case deviation score. One concern hides the others, and the company asks about them separately. |
+| 3. One Priority Index per layer | The Priority Index is computed under four single-layer views and two combined views, Compliance (Flow, Value, Rework) and Payment performance (adds Timeliness). | Each layer has one clearly leading slice, in three different places. The two combined views put different slices first. | Under refined Compliance, none of the first twenty documents consists mostly of deleted items. Nine still consist mostly of recent items. |
 
 ## Step 1: the first norm
 
@@ -63,22 +65,22 @@ What the first assessment shows about the norm:
 
 | Observation | Count |
 |---|---|
-| The log ends before recent orders can finish | cases with an invoice but no clearing: 1.5% of items created in January, 90.4% of items created in December |
+| Recent orders have less observation time | The share without an invoice receipt rises from 6.5% in January to 47.0% in December by creation month. Among items with an invoice receipt, the share without a clearing rises from 1.5% to 90.4% |
 | Deleted items are judged as if they were live | of 25,857 cases without invoice receipt, 8,106 are deleted and 12,820 were created from September; 95.8% of deleted 3-way items have no receipt, against 3.1% of the others |
 | The value constraints count one deviation several times | 1,331 of 1,498 cases that violate B1, B2 or B4 violate all three |
-| A clearing is not always a payment | of 566 cases cleared with no receipt recorded, 376 have no invoice receipt either and 511 carry an invoice cancellation: the clearing closes a reversal |
-| Some recorded behaviour has no constraint | 26,489 items with a price or quantity change (25,441 of 33,872 change events before the first invoice receipt); 2,470 items with a cancelled goods receipt; payment time measurable for 77.2% of invoiced cases |
+| A clearing is not always a payment | of 566 cases cleared with no receipt recorded, 376 lack an invoice receipt and 511 carry an invoice cancellation. A clearing can record a reversal |
+| Some recorded behaviour has no constraint | 26,489 items with a price or quantity change (25,441 of 33,872 change events before the first invoice receipt); 2,470 items with a cancelled goods receipt; a clearing interval can be measured for 77.2% of invoiced items before the observation rule |
 
 ## Step 2: the refined norm
 
 | Change | Caused by | Why in this form |
 |---|---|---|
-| Deleted items are outside business scope | deleted items lack receipts by nature | neither a deviation nor a satisfied constraint would be right; both would distort the comparison reference |
+| Deleted items are outside business scope | five of the first twenty documents consist mostly of deleted items | neither a deviation nor a satisfied constraint would be right; both would distort the comparison reference |
 | A1 to A3 are evaluated only after 90 days of observation | the log ends before recent items can finish | recent cases stay in the assessment for everything already known about them; 90 days because the share of missing records is flat until the summer and rises in the last three to four months |
 | A2 in DF1 waits for a receipt; A3 waits for an invoice and, in 3-way flows, a receipt | one missing step was counted again as the next | each case is asked only the next open question |
 | A5 applies only to cases with an invoice receipt | a clearing can also close a cancellation | the concern is paying before the goods arrive |
 | One value constraint B1: the largest mismatch among the value pairs | 1,331 of 1,498 cases violated three constraints together | the pairs compare the same few amounts; one disagreement counts once |
-| New layer Timeliness (T1): days from readiness to clearing, no deviation up to the median (44.4 days), full deviation from the 90th percentile (99.0 days) | payment time is measurable but had no constraint | the owner asks how long payment takes; no payment terms are known, so the scale is relative to the log and kept in a layer of its own |
+| New layer Timeliness (T1). Measure days from readiness to the first clearing at or after readiness. Score zero through the median (44.4 days) and one from the 90th percentile (99.0 days) | the log records clearing intervals | the owner asks how long payment takes; no payment terms are known, so the scale is relative to the log and kept in a layer of its own |
 | Rework gains C3 (price or quantity changes) and C4 (cancelled goods receipts) | recorded corrections on orders and receipts had no constraint | the owner asks about rework "etc."; counts of receipts or invoices remain no deviation |
 | A layer weight is divided equally among its constraints; these fixed raw weights are normalised once over the evaluated constraints of each case | layers have different numbers of constraints | this follows the fixed constraint-weight definition in Section III; unavailable evidence can change a layer’s effective contribution |
 | Consignment cases are compared with other consignment cases | only Flow and Rework apply to them | scores built from different constraints should not share one reference |
@@ -98,23 +100,25 @@ What the first assessment shows about the norm:
 | C3 | Rework | 242,895 | 242,895 | 25,975 | 10.69% |
 | C4 | Rework | 241,860 | 241,860 | 2,395 | 0.99% |
 
-A constraint is, for each case, outside business scope, in scope with evidence unavailable, or evaluated. Only an evaluated constraint produces a deviation score. T1 exceeds the median for half of its cases by construction and is evaluated only for cleared cases with at least 100 days of observation. In the table of changes, Timeliness, C3 and C4 are additions of our own; the other changes are corrections that follow from counts.
+Only evaluated constraints contribute to the score. Of the 25,857 first-pass A2 deviations, 8,106 items were deleted, 331 lacked the required DF1 receipt, and 9,489 had fewer than 90 days of observation. This leaves 7,931 deviations among 193,896 evaluated items.
 
-Payment time, measured (days from readiness to clearing, median): Packaging about 71; Latex & Monomers, Specialty Resins, Solvents and Additives 55 to 58; Trading & End Products 27; Sales and Logistics 24; CAPEX & SOCS 17. The pattern looks like payment terms that differ by category. The log has no due dates, so a Timeliness deviation means "cleared more slowly than most invoices in this log", not "late".
+T1 starts at the first invoice receipt in two-way matching and the later of the first invoice receipt and first receipt in three-way matching. It requires a clearing at or after this start and at least 100 days from the start to 28 January 2019.
+
+Median clearing intervals in days: Packaging about 71; Latex & Monomers, Specialty Resins, Solvents and Additives 55 to 58; Trading & End Products 27; Sales and Logistics 24; CAPEX & SOCS 17. The pattern looks like payment terms that differ by category. The log has no due dates, so a Timeliness deviation means "cleared more slowly than most invoices in this log", not "late".
 
 ## Step 3: one Priority Index per layer
 
-Priority Index for slices among the top three positive-priority slices of a layer, with at least 25 priority units in one layer. A slice is defined by spend area and flow type; brackets show the number of cases scored under Rework. Ties use scored-case count descending, then slice label, with missing labels last when both priority and count are equal.
+Figure 5 includes each slice ranked first or second in at least one of the six views of the invoiced flows. The table adds the number of cases scored under Rework in brackets. Ties use scored-case count descending, then slice label, with missing labels last when both priority and count are equal.
 
 | Slice | Flow | Value | Timeliness | Rework | Compliance | Payment performance |
 |---|---:|---:|---:|---:|---:|---:|
 | Logistics, DF1 (4,565) | 986 | 1,200 | 0 | 28 | 691 | 400 |
 | Trading & End Products, DF2 (20,147) | 176 | 0 | 0 | 458 | 230 | 0 |
+| Packaging, DF2 (92,361) | 0 | 0 | 15,465 | 0 | 0 | 3,941 |
 | Logistics, DF2 (614) | 182 | 0 | 0 | 0 | 45 | 14 |
 | Trading & End Products, DF1 (837) | 30 | 40 | 0 | 7 | 24 | 0 |
 | Missing spend area, DF2 (2,526) | 24 | 0 | 0 | 38 | 20 | 0 |
-| Packaging, DF2 (92,361) | 0 | 0 | 15,465 | 0 | 0 | 3,941 |
-| Latex & Monomers, DF2 (3,319) | 0 | 0 | 0 | 30 | 0 | 0 |
+| Titanium Dioxides, DF2 (858) | 20 | 0 | 16 | 13 | 8 | 1 |
 
 Any two single-layer views share at most two slices in their shortlists of up to five positive-priority slices. Timeliness has four positive-priority slices under the baseline settings. The Compliance view puts Logistics DF1 first; the Payment performance view puts Packaging DF2 first.
 
@@ -122,17 +126,19 @@ The 3,289 items without a spend-area label are retained as explicit slices, sepa
 
 ## Findings
 
-| # | Finding | Constraint and rate (slice against all other evaluated cases) | What it means for the company | First check |
-|---|---|---|---|---|
-| 1 | Logistics services are received, but no invoice is recorded | A2: 2,080 of 3,744 = 55.6% against 3.1% | receipts have no corresponding invoice receipt on the item in this log; invoices may be pending or posted without an order reference | are there invoices from the leading carriers without an order reference? |
-| 2 | For logistics services, the recorded values do not agree | B1: 1,393 of 1,825 = 76.3% against 0.1% | the amounts do not match under the specified comparison; a recording convention or an actual overrun must be distinguished | compare a few items with the company's system; what does the value column contain for service items? |
-| 3 | Packaging, labels in particular, is cleared much later than the rest | T1: 51,277 of 67,901 = 75.5% against 31.3%; about 70 days with or without a removed payment block | the recorded clearing interval is longer; payment terms and actual settlement dates are needed to interpret it | what are the payment terms of the four leading label vendors? |
-| 4 | Orders for trading goods are changed after they are placed | C3: 4,897 of 20,147 = 24.3% against 9.6%; two thirds are quantity changes; 6,222 of 7,724 change events before the first invoice receipt; one vendor holds about half of the priority | corrections to placed orders; the source is the order, not the invoice | why are this vendor's orders changed, and which were changed after the invoice? |
-| 5 | Some orders consist only of reversals | 817 cases in 170 documents hold a cancelled receipt and a cancelled invoice, but neither the receipt nor the invoice receipt; two vendors hold 442 of them | cancellation records lack their original postings in the extracted traces; returned goods, corrected bookings and missing extraction are possible explanations | what was reversed in the leading documents, and why? |
+Figure 6 compares rates by constraint. Its last row includes all items evaluated for that constraint in the invoiced flows. The rates labelled *elsewhere* below exclude the slice being discussed.
+
+| # | Finding | Evidence | First check |
+|---|---|---|---|
+| 1 | Logistics DF1, missing invoice receipts (A2) | 2,080 of 3,744 items (55.6% versus 3.1% elsewhere). The slice accounts for 1.9% of evaluated items and 26.2% of missing invoice receipts (Figure 7). | Look for carrier invoices without an order reference. |
+| 2 | Logistics DF1, amounts disagree (B1) | 1,393 of 1,825 items (76.3% versus 0.1% elsewhere). Comparing the first invoice with summed service entries removes 956 deviations and adds 262. The Value Priority Index falls from 1,200 to 329 (Figure 8). | Confirm the posting convention before changing B1. |
+| 3 | Trading & End Products DF2, order changes (C3) | 4,897 of 20,147 items (24.3% versus 9.6% elsewhere). Of 7,724 changes, 6,222 precede the first invoice receipt. Vendor 0197 accounts for 2,059 changed items. | Examine price and quantity changes with the buyers. |
+| 4 | Packaging DF2, long clearing intervals (T1) | 51,277 of 67,901 items (75.5% versus 31.3% elsewhere). Four vendors account for 84% of the sum of vendor Priority Index values. For vendor 0136, twelve dates account for 10,271 of 10,425 first clearings at or after readiness. | Compare agreed terms with clearing dates and payment runs. |
+| 5 | Cancellations without original postings (C1, C4) | All 184 items of document 4507021416 show both cancellations. Across the log, 817 items in 170 documents show this pattern. Two vendors account for 442 of them (Figure 9). | Trace original postings to distinguish returns, corrections and omitted events. |
 
 Document and vendor rankings use the mean of all scored cases as their comparison reference, because these groups can mix flow types. Spend-area and flow-type rankings use separate invoiced and consignment populations.
 
-Documents: under the Compliance view 17,611 of 74,382 assessed documents have a positive Priority Index, and 5,568 of them hold 80% of it. The first document is one of the reversed orders of finding 5. For the Value layer the vendor is the better unit, because the deviations sit in many small documents.
+Documents: under the Compliance view 17,611 of 74,382 assessed documents have a positive Priority Index, and 5,568 of them hold 80% of it. The first document is 4507021416. In the whole-log vendor ranking under Rework, 0197 leads with a Priority Index of 226, ahead of 0176 at 60.
 
 The notebook gives, for each finding, possible explanations and possible actions. These come from general purchasing practice and depend on the outcome of the first check.
 
@@ -140,12 +146,12 @@ The notebook gives, for each finding, possible explanations and possible actions
 
 - **Slicing scheme.** 63 schemes built from one to three of seven case attributes were compared per layer by their concentration (Priority Index of the five leading slices divided by the attainable priority). The stabilised Priority Index with shrinkage constant 20 is used. Spend area and flow type is within a few points of the best scheme in every layer: Flow 0.24 against 0.30, Value 0.91 against 0.91, Timeliness 0.61 against 0.63, Rework 0.16 against 0.18. It is not the best scheme in any single layer; spend area alone, or with company, is slightly better for Flow and Rework. The flow type is kept because it decides which constraints apply and separates Logistics DF1 from Logistics DF2.
 - **Assessment settings.** Seven settings were changed one at a time (evidence after 60 and 120 days; three alternative scales of the lag constraint; balance tolerance 5%; singularity saturation at 5). Value and Rework retain all five positive-priority slices. Flow and Compliance retain at least four of their five. The first-three order changes for Flow at 60 days and for Rework at singularity saturation five. The baseline Timeliness shortlist has four entries; one to four remain under the changed settings, with Packaging always first.
-- **Drill-down.** One case of the leading Flow slice is followed to its recorded events and to the state and deviation score of every constraint. The drill-down of the leading document produced finding 5.
+- **Drill-down.** Figure 7 follows two Logistics DF1 items. For the first, the notebook shows the state and deviation score of every constraint. Inspecting the leading document produced Finding 5.
 
 ## What stays open
 
 - The log shows where records deviate from the constraints, not why. An invoice may be missing or only not linked; a payment may be late or on agreed terms; values may be wrong or recorded by a convention.
-- A clearing is not a payment. The log has no payment event, no due dates, no payment terms and no links that say which invoice belongs to which receipt.
+- A clearing can record a payment, reversal or credit offset. The log has no payment event, no due dates, no payment terms and no links that say which invoice belongs to which receipt.
 - The norm was refined on the log it is applied to; there is no second log on which the refined norm could be tested. The requirements were read from a text, not agreed with the company.
 - The norm does not see what is unusual without violating a constraint. It uses the first event of a kind and counts of events, not matched receipt, invoice and payment cycles.
 - The scale of Timeliness, the 90 days of observation, the 1% value tolerance and the saturation at three events are settings. The checks show which results depend on them. With 90 days, an invoice on longer terms can be assessed as not cleared: about one cleared case in eight takes longer than 90 days.
