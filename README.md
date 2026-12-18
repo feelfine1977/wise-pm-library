@@ -57,6 +57,16 @@ python notebooks/make_paper_figures.py notebooks/data/BPI_Challenge_2019.csv out
 
 The outputs in figure order are `evaluation_workflow`, `slice_priorities`, `finding_rates`, `explanation_path`, `service_amounts` and `cancellations`. Figure 7 combines the layer breakdown and both item histories. The script retains `finding_rates_paper` as a second filename for Figure 6.
 
+Both notebooks draw the following heatmaps from the evaluated data. Each plotting cell displays the Matplotlib figure inline as SVG, includes a PNG preview for notebook viewers, and writes a vector PDF. The command above generates the same heatmaps in the requested output folder.
+
+| Section 4 figure | Rows, columns and colour scale | Vector PDF |
+|---|---|---|
+| 5 | Spend-area and flow-type slices by stakeholder view. Each column has its own Priority Index scale. | [Slice priorities](notebooks/figures/slice_priorities.pdf) |
+| 6 | Slices by constraint. The percentage is the share of evaluated items that violate each constraint. The reference row includes the displayed slices. | [Violation rates](notebooks/figures/finding_rates.pdf) |
+| 7a–b | Mean contributions of the Compliance layers by slice and for the reference population. A separate panel gives Logistics DF1's share of all A2 evaluations and of all A2 violations, with a denominator for each percentage. | [Compliance and invoice receipt heatmaps](notebooks/figures/compliance_heatmaps.pdf) |
+| 8b | Original B1 status by revised status for the same items. Fill shows the item count, outlines mark changes of status, and the margins give totals. | [Service comparison heatmap](notebooks/figures/service_heatmap.pdf) |
+| 9 | Slices by vendor. Each cell counts affected purchase order items, with totals in the margins. | [Cancellation counts](notebooks/figures/cancellations.pdf) |
+
 The notebook is saved with its outputs and can be read without running it. [EVALUATION.md](EVALUATION.md) summarises its questions, norms, results and findings. The norms are defined in the notebook itself, so every constraint can be read where it is used; the functions it calls are in [`notebooks/wise_story.py`](notebooks/wise_story.py). Its last cell compares the numbers quoted in the text with the computed values and stops with an error if one differs.
 
 To run it, supply the BPI Challenge 2019 log as described under [Data](#data), then:
@@ -189,6 +199,7 @@ notebooks/
   WISE_BPIC19_Extended_Story.ipynb     detailed evaluation and item histories
   wise_story.py                        shared scoring and data functions
   wise_v6_figures.py                   Figures 4–9 in both notebooks
+  wise_notebook_display.py             inline vector display and PDF export for the heatmaps
   wise_paper_figures.py                earlier figure layouts
   wise_notebook_figures.py             detail figures of the notebook
   make_paper_figures.py                draws the paper figures without the notebook

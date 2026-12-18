@@ -21,6 +21,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import wise_v6_figures as v6
 import wise_story as ws
+from wise_notebook_display import save_heatmap_pdf
 
 PAPER = {"Flow": ("Logistics, DF1", 986.4), "Value": ("Logistics, DF1", 1200.0), "Timeliness": ("Packaging, DF2", 15465.1),
          "Rework": ("Trading & End Products, DF2", 458.3), "Compliance": ("Logistics, DF1", 690.6),
@@ -73,10 +74,14 @@ def refined_norm(F, H=90, ramp_quantiles=(0.5, 0.9), tolerance=0.01, K=3):
     }
 
 
-def save(figure, stem, dpi=300, pad=.04):
+def save(figure, stem, dpi=300, pad=.04, *, heatmap=False, png=True):
     try:
-        for ext in (".pdf", ".png"):
-            figure.savefig(stem.with_suffix(ext), dpi=dpi, bbox_inches="tight", pad_inches=pad)
+        if heatmap:
+            save_heatmap_pdf(figure, stem.with_suffix(".pdf"), pad_inches=pad)
+        else:
+            figure.savefig(stem.with_suffix(".pdf"), dpi=dpi, bbox_inches="tight", pad_inches=pad)
+        if png:
+            figure.savefig(stem.with_suffix(".png"), dpi=dpi, bbox_inches="tight", pad_inches=pad)
     finally:
         plt.close(figure)
 
@@ -108,17 +113,21 @@ def main(src, out):
     counts = v6.cancellation_table(F)
     assert initial.table.at["A2", "violated"] == 25857 and A.table.at["A2", "violated"] == 7931
     assert priorities.shape == (7, 6) and len(rates) == 44
-    assert v6.service_table(F, A).to_numpy().tolist() == [[437, 956, 1393], [262, 170, 432], [699, 1126, 1825]]
+    service = v6.service_table(F, A)
+    assert service.to_numpy().tolist() == [[437, 956, 1393], [262, 170, 432], [699, 1126, 1825]]
     assert counts.at["Total", "Total"] == 817 and counts.attrs["documents"] == 170
 
     out = pathlib.Path(out)
     out.mkdir(parents=True, exist_ok=True)
     save(v6.fig_workflow(F, initial, A, pi1, dev, pi, docs1), out / "evaluation_workflow")
-    save(v6.fig_priorities(priorities), out / "slice_priorities", dpi=220, pad=.1)
-    save(v6.fig_rates(rates), out / "finding_rates", dpi=220, pad=.1)
+    save(v6.fig_priorities(priorities), out / "slice_priorities", dpi=220, pad=.1, heatmap=True)
+    save(v6.fig_rates(rates), out / "finding_rates", dpi=220, pad=.1, heatmap=True)
     save(v6.fig_invoice_trail(F, A, pi, views), out / "explanation_path")
     save(v6.fig_service_amounts(F, A), out / "service_amounts")
-    save(v6.fig_cancellations(counts), out / "cancellations")
+    save(v6.fig_cancellations(counts), out / "cancellations", dpi=220, pad=.1, heatmap=True)
+    compliance = v6.compliance_table(F, A, pi, views)
+    save(v6.fig_compliance_heatmaps(compliance, rates), out / "compliance_heatmaps", heatmap=True, png=False)
+    save(v6.fig_service_heatmap(service), out / "service_heatmap", heatmap=True, png=False)
     # Keep the older Figure 6 filename without generating a second chart.
     for suffix in (".pdf", ".png"):
         shutil.copyfile(out / ("finding_rates" + suffix), out / ("finding_rates_paper" + suffix))

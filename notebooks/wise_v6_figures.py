@@ -127,10 +127,10 @@ def cancellation_table(F):
     return table
 
 
-# Draw in typographic points. A fixed width keeps labels legible in both notebooks.
-def _canvas(height):
-    fig = plt.figure(figsize=(10, height / 72), facecolor="white")
-    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, 720), ylim=(height, 0))
+# Draw in typographic points. Compact panels use a narrower canvas for print.
+def _canvas(height, width=720):
+    fig = plt.figure(figsize=(width / 72, height / 72), facecolor="white")
+    ax = fig.add_axes([0, 0, 1, 1], xlim=(0, width), ylim=(height, 0))
     ax.axis("off")
     return fig, ax
 
@@ -269,6 +269,86 @@ def compliance_table(F, N2, pi, views):
     result["Mean"] = result.sum(axis=1)
     result.insert(0, "Scored cases", [*leading.n, invoiced.sum()])
     return result.rename_axis("Slice")
+
+
+def _heatmap_key(ax, x, y, low, high):
+    """Linear colour key built from vector swatches, with units in the labels."""
+    _text(ax, x - 6, y, low, 10.5, align="right", colour=MUTED)
+    for i, level in enumerate(np.linspace(0, 1, 10)):
+        _block(ax, x + i * 6, y - 5, 6, 10, SCALE(level) if level else ZERO)
+    _text(ax, x + 66, y, high, 10.5, colour=MUTED)
+
+
+def fig_compliance_heatmaps(compliance, rates):
+    """Figure 7a–b. Layer contributions and Logistics DF1's share of each A2 population."""
+    layers = ["Flow", "Value", "Rework"]
+    score_limit = max(.01, np.ceil(compliance[layers].to_numpy().max() * 100) / 100)
+    fig, ax = _canvas(321, width=456)
+    _heading(ax, 15, "Layer contributions under the Compliance view", badge="a")
+    _text(ax, 6, 47, "Slice", 11, True)
+    _text(ax, 195, 47, "Scored\ncases", 10.5, True, "center")
+    xs = [256, 312, 368]
+    for x, label in zip(xs + [426], layers + ["Mean"]):
+        _text(ax, x, 47, label, 11, True, "center")
+    for y, (name, row) in zip((77, 103, 134), compliance.iterrows()):
+        _label(ax, y, name, end=158)
+        _text(ax, 195, y, f"{row['Scored cases']:,.0f}", 11, align="center")
+        for x, layer in zip(xs, layers):
+            _cell(ax, x, y, 56, f"{row[layer]:.3f}", row[layer] / score_limit)
+        _text(ax, 426, y, f"{row['Mean']:.3f}", 11, True, "center")
+    _rule(ax, 118, right=450)
+    _text(ax, 6, 160, "Contribution to the mean score before rounding", 10.5, colour=MUTED)
+    _heatmap_key(ax, 344, 160, "0.00", f"{score_limit:.2f}")
+
+    _rule(ax, 177, right=450)
+    _heading(ax, 197, "Missing invoice receipts in Logistics DF1", badge="b")
+    _text(ax, 6, 224, "A2 population", 11, True)
+    _text(ax, 268, 224, "Logistics DF1 / all slices", 10.5, True, "center")
+    _text(ax, 410, 224, "Share", 11, True, "center")
+    # Each row has its own denominator. The slice's violation rate is a different quantity.
+    counts = rates.loc[(LOGISTICS, "A2"), ["Evaluated", "Deviations"]]
+    totals = rates.loc[(ALL, "A2"), ["Evaluated", "Deviations"]]
+    shares = counts / totals.replace(0, np.nan)
+    share_limit = max(.1, np.ceil(shares.max() * 10) / 10)
+    for y, label, key in [(249, "Items evaluated for A2", "Evaluated"),
+                          (275, "Items that violate A2", "Deviations")]:
+        _text(ax, 6, y, label)
+        _text(ax, 268, y, f"{counts[key]:,.0f} / {totals[key]:,.0f}", 11, align="center")
+        share = shares[key]
+        _cell(ax, 410, y, 80, f"{share:.1%}" if pd.notna(share) else "–", share / share_limit)
+    _text(ax, 6, 305, "Logistics DF1 share of each A2 population", 10.5, colour=MUTED)
+    _heatmap_key(ax, 344, 305, "0%", f"{share_limit:.0%}")
+    return fig
+
+
+def fig_service_heatmap(table):
+    """Figure 8b. Paired B1 outcomes, with changed status outlined and totals unshaded."""
+    statuses = ["Violated", "Satisfied"]
+    peak = table.loc[statuses, statuses].to_numpy().max()
+    limit = max(100, np.ceil(peak / 100) * 100)
+    fig, ax = _canvas(211, width=456)
+    _heading(ax, 15, f"B1 results for {table.loc['Total', 'Total']:,} Logistics DF1 items", badge="b")
+    _text(ax, 6, 40, f"The revised comparison sums service entries for {table.attrs['replaced']:,} items.",
+          10.5, colour=MUTED)
+    _text(ax, 246, 65, "Revised comparison", 11, True, "center")
+    _rule(ax, 76, 142, 350)
+    _text(ax, 6, 89, "Original B1", 11, True)
+    for x, status in zip((194, 298, 407), statuses + ["Total"]):
+        _text(ax, x, 89, status, 11, True, "center")
+    for y, before in zip((113, 141, 170), statuses + ["Total"]):
+        _text(ax, 6, y, before, 11, before == "Total")
+        for x, after in zip((194, 298, 407), statuses + ["Total"]):
+            count = table.loc[before, after]
+            if "Total" in (before, after):
+                _text(ax, x, y, f"{count:,}", 11, True, "center")
+            else:
+                _cell(ax, x, y, 104, f"{count:,}", count / limit, frame=before != after)
+    _rule(ax, 156, right=450)
+    ax.add_patch(Rectangle((6, 191), 14, 10, facecolor="none", edgecolor=INK, lw=1.4))
+    _text(ax, 27, 196, "Changed status", 10.5, colour=MUTED)
+    _text(ax, 300, 196, "Items", 10.5, align="right", colour=MUTED)
+    _heatmap_key(ax, 344, 196, "0", f"{limit:,.0f}")
+    return fig
 
 
 def fig_invoice_trail(F, N2, pi, views):
